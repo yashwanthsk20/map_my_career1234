@@ -25,11 +25,8 @@
 
 require('dotenv').config();
 
-console.log('RAZORPAY_KEY_ID:', process.env.RAZORPAY_KEY_ID);
-console.log(
-  'RAZORPAY_KEY_SECRET loaded:',
-  !!process.env.RAZORPAY_KEY_SECRET
-);
+process.on('uncaughtException', (e) => console.error('[uncaughtException]', e));
+process.on('unhandledRejection', (e) => console.error('[unhandledRejection]', e));
 
 const express = require('express');
 const mongoose = require('mongoose');
@@ -52,7 +49,7 @@ const app = express();
 /* ============================================================================
  *  BASIC CONFIG
  * ==========================================================================*/
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const JWT_SECRET = process.env.JWT_SECRET || 'dev_only_change_me';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
@@ -156,10 +153,15 @@ function runKycUpload(req, res, next) {
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+let razorpay = null;
+if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+  razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+} else {
+  console.warn('[Razorpay] keys missing - payments disabled');
+}
 
 /* ============================================================================
  *  DATABASE CONNECTION
@@ -5575,9 +5577,6 @@ app.use((err, req, res, next) => {
 /* ============================================================================
  *  START SERVER
  * ==========================================================================*/
-app.listen(PORT, () => {
-  console.log(`==================================================`);
-  console.log(` MapMyCareer360 API running in ${NODE_ENV} mode`);
-  console.log(` http://localhost:${PORT}`);
-  console.log(`==================================================`);
+app.listen(process.env.PORT || 3000, () => {
+  console.log(`MapMyCareer360 API running in ${NODE_ENV} mode on port ${process.env.PORT || 3000}`);
 });
