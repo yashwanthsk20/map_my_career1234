@@ -1,0 +1,21 @@
+.mmc-rn-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.mmc-rn-tabs button { padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--mmc-border); background: #fff; cursor: pointer; font-weight: 600; color: var(--mmc-muted); }
+.mmc-rn-tabs button.active { background: var(--mmc-blue); border-color: var(--mmc-blue); color: #fff; }
+.mmc-rn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.mmc-rn-stats > div { background: #fff; border-radius: 14px; padding: 14px; box-shadow: var(--mmc-shadow); }
+.mmc-rn-stats span { display: block; font-size: 0.78rem; color: var(--mmc-muted); }
+.mmc-rn-stats strong { font-size: 1.3rem; color: var(--mmc-dark); }
+.mmc-rn-h { margin: 0 0 12px; color: var(--mmc-navy); }
+.mmc-rn-help { color: var(--mmc-muted); font-size: 0.86rem; margin: 0 0 12px; }
+.mmc-rn-alert { padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; background: var(--mmc-orange-light); color: var(--mmc-orange-dark); font-size: 0.88rem; }
+.mmc-rn-alert.bad { background: var(--mmc-danger-bg); color: var(--mmc-danger); }
+.mmc-rn-alert.good { background: var(--mmc-success-bg); color: var(--mmc-success); }
+.mmc-rn-form { padding: 20px; }
+.mmc-rn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.mmc-rn-grid.one { grid-template-columns: 1fr; }
+.mmc-rn-form label, .mmc-rn-modal-box label { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: 600; color: var(--mmc-navy); }
+.mmc-rn-form input, .mmc-rn-modal-box input { padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--mmc-border); font-size: 0.9rem; }
+.mmc-rn-modal { position: fixed; inset: 0; background: rgba(15, 45, 74, 0.5); display: grid; place-items: center; z-index: 1000; padding: 16px; }
+.mmc-rn-modal-box { background: #fff; border-radius: 16px; padding: 22px; width: min(440px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.mmc-rn-modal-box h3 { margin: 0; color: var(--mmc-navy); }
+.mmc-rn-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }

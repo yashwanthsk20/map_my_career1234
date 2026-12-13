@@ -1,0 +1,443 @@
+/* ===========================================================
+   MapMyCareer360 — Career Assessment page
+   Font: Inter site-wide — 'Inter', system-ui, -apple-system, sans-serif
+   =========================================================== */
+
+.mmc-assessment-page{
+  --ink: var(--mmc-dark);
+  --ink-2: var(--mmc-blue-dark);
+  --ink-light: var(--mmc-muted);
+  --paper: var(--mmc-white);
+  --paper-2: var(--mmc-white);
+  --brass: var(--mmc-blue);
+  --coral: var(--mmc-orange);
+  --sage: var(--mmc-blue);
+  --white: var(--mmc-white);
+  --line: var(--mmc-blue-soft);
+  --radius: 4px;
+
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+.mmc-assessment-page *{ box-sizing:border-box; }
+.mmc-assessment-page h1,
+.mmc-assessment-page h2,
+.mmc-assessment-page h3,
+.mmc-assessment-page h4{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  margin:0;
+  font-weight:600;
+  letter-spacing:-0.01em;
+}
+.mmc-assessment-page p{ line-height:1.7; color:var(--ink-light); margin:0; }
+.mmc-assessment-page .mono{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  font-size:0.72rem;
+}
+.mmc-assessment-page a{ color:inherit; text-decoration:none; }
+.mmc-assessment-page .container{ max-width:1140px; margin:0 auto; padding:0 32px; }
+
+.mmc-assessment-page .btn-primary,
+.mmc-assessment-page .btn-secondary,
+.mmc-assessment-page .btn-outline{
+  padding:14px 26px;
+  border-radius:var(--radius);
+  font-weight:600;
+  font-size:0.88rem;
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  border:none;
+  cursor:pointer;
+  transition:transform .15s ease, opacity .15s ease;
+}
+.mmc-assessment-page .btn-primary{ background:var(--coral); color:var(--white); }
+.mmc-assessment-page .btn-primary:hover:not(:disabled){ transform:translateX(3px); }
+.mmc-assessment-page .btn-secondary{ background:var(--ink); color:var(--white); }
+.mmc-assessment-page .btn-outline{ background:transparent; color:var(--ink); border:1.5px solid var(--line); }
+.mmc-assessment-page .btn-primary:disabled,
+.mmc-assessment-page .btn-secondary:disabled,
+.mmc-assessment-page .btn-outline:disabled{ opacity:0.45; cursor:not-allowed; }
+
+.mmc-eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  color:var(--brass); margin-bottom:26px;
+}
+.mmc-eyebrow::before{ content:''; width:26px; height:1px; background:var(--brass); }
+
+.mmc-label{ color:var(--sage); margin-bottom:16px; display:block; }
+.mmc-label--sage{ color:var(--sage); }
+
+.mmc-section-head{ max-width:60ch; margin-bottom:40px; }
+.mmc-section-head--tight{ margin-bottom:36px; }
+.mmc-section-head .mono{ color:var(--sage); }
+.mmc-section-head h2{ font-size:1.9rem; margin-top:14px; }
+
+.mmc-waypoint-card{
+  border:1px solid var(--line);
+  background:var(--white);
+  border-radius:var(--radius);
+  padding:30px;
+}
+.mmc-waypoint-card .mono{ color:var(--brass); margin-bottom:14px; display:block; }
+
+/* ---------- SLIM ANIMATED TITLE (replaces the old full hero banner) ---------- */
+.mmc-ca-title-row{
+  position:relative;
+  padding:56px 0 36px;
+  text-align:left;
+}
+.mmc-ca-eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  color:var(--brass); margin-bottom:18px;
+}
+.mmc-ca-eyebrow::before{ content:''; width:26px; height:1px; background:var(--brass); }
+.mmc-ca-title-row h1{
+  font-size:clamp(1.9rem, 4vw, 2.8rem);
+  color:var(--ink);
+  max-width:20ch;
+  line-height:1.15;
+}
+.mmc-ca-grad{
+  background: linear-gradient(120deg, var(--mmc-blue-dark), #7c3aed, var(--mmc-orange));
+  background-size:200% auto;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  animation: mmc-ca-grad-shift 6s ease infinite;
+  font-style:italic; font-weight:500;
+}
+@keyframes mmc-ca-grad-shift{
+  0%, 100% { background-position:0% center; }
+  50% { background-position:100% center; }
+}
+.mmc-ca-title-sub{ margin-top:18px; max-width:56ch; color:var(--ink-light); font-size:1.02rem; }
+
+/* ---------- SHARED SECTION SPACING ---------- */
+.mmc-ca-section{ padding:76px 0; }
+.mmc-ca-section h2{ font-size:1.9rem; margin-top:14px; }
+
+.mmc-ca-copy p{ margin-bottom:16px; font-size:1rem; }
+.mmc-ca-copy--wide{ max-width:70ch; }
+
+/* ---------- WHAT IS IT + VIDEO ---------- */
+.mmc-ca-what{ background:var(--paper); }
+.mmc-ca-what-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center;
+}
+.mmc-ca-video-card{
+  border:1px solid var(--line);
+  background:var(--ink);
+  border-radius:var(--radius);
+  padding:8px;
+}
+.mmc-ca-video-frame{
+  position:relative; width:100%; padding-top:56.25%;
+  border-radius:2px; overflow:hidden; background:var(--ink);
+}
+.mmc-ca-video-frame iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+/* ---------- WHY IT MATTERS ---------- */
+.mmc-ca-why{ background:var(--paper-2); }
+
+/* ---------- DIMENSIONS ---------- */
+.mmc-ca-dimensions{ background:var(--paper); }
+.mmc-ca-dimension-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:var(--line); border:1px solid var(--line);
+}
+.mmc-ca-dimension-cell{ background:var(--paper); padding:30px 24px; border-top:3px solid var(--brass); transition: transform 200ms ease; }
+.mmc-ca-dimension-cell:hover{ transform: translateY(-4px); }
+.mmc-ca-dimension-cell.accent-0{ border-top-color: var(--mmc-blue); }
+.mmc-ca-dimension-cell.accent-1{ border-top-color: var(--mmc-orange); }
+.mmc-ca-dimension-cell.accent-2{ border-top-color: #7c3aed; }
+.mmc-ca-dimension-cell.accent-3{ border-top-color: #0d9488; }
+.mmc-ca-dimension-cell .mono{ color:var(--coral); margin-bottom:14px; display:block; }
+.mmc-ca-dimension-cell h4{ font-size:1.02rem; margin-bottom:10px; }
+.mmc-ca-dimension-cell p{ font-size:0.85rem; }
+
+/* ---------- BENEFITS ---------- */
+.mmc-ca-benefits{ background:var(--ink); color:var(--paper); }
+.mmc-ca-benefits-grid{
+  display:grid; grid-template-columns:0.8fr 1.2fr; gap:56px; align-items:start;
+}
+.mmc-ca-benefits h2{ color:var(--white); font-size:1.9rem; max-width:14ch; }
+.mmc-ca-check-list{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:14px 32px; }
+.mmc-ca-check-list li{
+  position:relative; padding-left:26px; color:rgba(255,255,255,0.82); font-size:0.95rem; line-height:1.55;
+}
+.mmc-ca-check-list li::before{
+  content:'✔'; position:absolute; left:0; top:0; color:var(--brass); font-weight:700; font-size:0.82rem;
+}
+
+/* ---------- WHO SHOULD TAKE ---------- */
+.mmc-ca-who{ background:var(--paper-2); }
+.mmc-ca-who .mmc-waypoint-card{ max-width:640px; }
+
+/* ---------- WHAT HAPPENS AFTER (route track, reused from About) ---------- */
+.mmc-ca-after{ background:var(--paper); }
+.mmc-ca-after-track{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:0;
+  margin-bottom:34px;
+}
+.mmc-ca-after-line{
+  position:absolute; top:19px; left:0; right:0; height:2px;
+  background-image:linear-gradient(to right, var(--ink-light) 0 6px, transparent 6px 14px);
+  background-size:14px 2px;
+  z-index:0;
+}
+.mmc-ca-after-stop{ position:relative; z-index:1; padding-right:18px; }
+.mmc-ca-after-pin{
+  width:38px; height:38px; border-radius:50%;
+  background:var(--ink); border:3px solid var(--paper);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--brass); font-family:'Inter',system-ui,-apple-system,sans-serif; font-size:0.72rem; font-weight:500;
+  margin-bottom:22px;
+}
+.mmc-ca-after-stop:nth-child(3) .mmc-ca-after-pin{ background:var(--coral); color:var(--white); }
+.mmc-ca-after-stop h4{ font-size:0.98rem; margin-bottom:8px; }
+.mmc-ca-after-stop p{ font-size:0.83rem; }
+
+.mmc-ca-callout{
+  padding:16px 20px;
+  border-radius:var(--radius);
+  background:var(--paper-2);
+  border-left:3px solid var(--brass);
+  color:var(--ink-2);
+  font-size:0.9rem;
+  font-style:italic;
+  max-width:70ch;
+}
+
+/* ---------- ACTION AREA (start card / quiz / result) ---------- */
+.mmc-ca-action{ background:var(--paper-2); padding:76px 0 90px; }
+.mmc-ca-action-inner{ max-width:760px; margin:0 auto; }
+
+.mmc-ca-start-card,
+.mmc-ca-quiz-card,
+.mmc-ca-profile-card,
+.mmc-ca-values-card,
+.mmc-ca-result-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  border-top:3px solid var(--coral);
+  padding:40px;
+  animation: mmc-ca-card-in 320ms cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes mmc-ca-card-in{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+.mmc-ca-start-card{ text-align:center; }
+.mmc-ca-start-card .mono{ color:var(--brass); }
+.mmc-ca-start-card h2{ font-size:1.7rem; margin:12px 0 22px; }
+.mmc-ca-start-card .btn-primary{ margin-top:10px; animation: mmc-ca-cta-pulse 2.6s ease-in-out infinite; }
+@keyframes mmc-ca-cta-pulse{
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245,124,0,0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(245,124,0,0); }
+}
+
+.mmc-ca-dash-list{ list-style:none; margin:0 0 26px; padding:0; text-align:left; }
+.mmc-ca-dash-list li{
+  position:relative; padding-left:20px; margin-bottom:12px;
+  color:var(--ink-light); font-size:0.95rem; line-height:1.6;
+}
+.mmc-ca-dash-list li::before{ content:'–'; position:absolute; left:0; color:var(--coral); font-weight:700; }
+
+.mmc-ca-note{ margin-top:16px; font-size:0.85rem; color:var(--ink-light); }
+.mmc-ca-note a{ color:var(--coral); font-weight:600; }
+.mmc-ca-error{ color:var(--coral); font-size:0.88rem; margin:14px 0; text-align:left; }
+
+/* lean intro flow */
+.mmc-ca-action--top{ padding-top:20px; }
+.mmc-ca-quick-values{ margin: 4px 0 22px; text-align:left; }
+.mmc-ca-quick-values-label{ display:block; font-size:0.82rem; font-weight:600; color:var(--ink-light); margin-bottom:10px; }
+.mmc-ca-start-actions{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+.mmc-ca-dev-skip{ font-size:0.8rem; border-style:dashed; }
+.mmc-ca-quiz-loading{ color:var(--sage); font-size:0.85rem; margin:10px 0; }
+
+@keyframes mmc-ca-question-in{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:translateX(0); } }
+.mmc-ca-quiz-question-anim{ animation: mmc-ca-question-in 320ms cubic-bezier(0.22,1,0.36,1) both; }
+
+/* profile step */
+.mmc-ca-profile-card .mono{ color:var(--brass); }
+.mmc-ca-profile-card h2{ font-size:1.5rem; margin:10px 0 6px; }
+.mmc-ca-profile-sub{ margin-bottom:22px; }
+.mmc-ca-profile-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:0 18px;
+}
+.mmc-ca-profile-grid .form-group{ text-align:left; margin-bottom:16px; }
+
+/* quiz */
+.mmc-ca-quiz-section-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+.mmc-ca-section-pill{
+  font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
+  padding:5px 12px; border-radius:50px;
+  background:var(--paper-2); color:var(--ink-light);
+  border:1px solid var(--line);
+  transition: all 200ms ease;
+}
+.mmc-ca-section-pill.is-active.accent-blue{ background:var(--mmc-blue); color:#fff; border-color:var(--mmc-blue); }
+.mmc-ca-section-pill.is-active.accent-orange{ background:var(--mmc-orange); color:#fff; border-color:var(--mmc-orange); }
+.mmc-ca-section-pill.is-active.accent-purple{ background:#7c3aed; color:#fff; border-color:#7c3aed; }
+.mmc-ca-section-pill.is-active.accent-teal{ background:#0d9488; color:#fff; border-color:#0d9488; }
+
+.mmc-ca-quiz-progress{ height:6px; background:var(--paper-2); border-radius:10px; overflow:hidden; margin-bottom:14px; }
+.mmc-ca-quiz-progress-bar{ height:100%; transition:width 0.3s; }
+.mmc-ca-quiz-progress-bar.accent-blue{ background: linear-gradient(90deg, var(--mmc-blue), var(--mmc-blue-dark)); }
+.mmc-ca-quiz-progress-bar.accent-orange{ background: linear-gradient(90deg, var(--mmc-orange), var(--mmc-orange-dark)); }
+.mmc-ca-quiz-progress-bar.accent-purple{ background: linear-gradient(90deg, #7c3aed, #a855f7); }
+.mmc-ca-quiz-progress-bar.accent-teal{ background: linear-gradient(90deg, #0d9488, #22c55e); }
+.mmc-ca-quiz-counter{ color:var(--sage); margin:0 0 10px; }
+.mmc-ca-quiz-card h3{ margin:0 0 24px; font-size:1.25rem; color:var(--ink); }
+
+.mmc-ca-quiz-options{ display:flex; flex-direction:column; gap:12px; margin-bottom:26px; }
+.mmc-ca-quiz-option{
+  text-align:left; padding:14px 18px; border-radius:var(--radius);
+  border:1.5px solid var(--line); background:var(--paper);
+  font-size:0.95rem; font-family:'Inter',system-ui,-apple-system,sans-serif; color:var(--ink);
+  cursor:pointer; transition:border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.mmc-ca-quiz-option.selected{ border-color:var(--coral); background:var(--mmc-orange-light); font-weight:600; }
+
+.mmc-ca-quiz-nav{ display:flex; justify-content:space-between; gap:12px; }
+
+/* career values step */
+.mmc-ca-values-card .mono{ color:var(--brass); }
+.mmc-ca-values-card h2{ font-size:1.5rem; margin:10px 0 6px; }
+.mmc-ca-values-grid{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; }
+.mmc-ca-value-chip{
+  padding:10px 18px; border-radius:50px;
+  border:1.5px solid var(--line); background:var(--paper);
+  font-size:0.85rem; font-weight:600; color:var(--ink);
+  cursor:pointer; transition: all 0.2s;
+}
+.mmc-ca-value-chip:hover:not(:disabled){ border-color:var(--coral); }
+.mmc-ca-value-chip.selected{
+  background: linear-gradient(120deg, var(--mmc-orange), #7c3aed);
+  border-color: transparent; color:#fff;
+}
+.mmc-ca-value-chip:disabled{ opacity:0.4; cursor:not-allowed; }
+
+/* result */
+.mmc-ca-result-card{ text-align:center; }
+.mmc-ca-result-card .mono{ color:var(--brass); }
+.mmc-ca-result-card h2{ font-size:1.7rem; margin:12px 0 14px; }
+.mmc-ca-result-streams{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
+.mmc-ca-badge{
+  background:var(--ink); color:var(--white);
+  padding:8px 16px; border-radius:20px; font-size:0.85rem; font-weight:600;
+}
+.mmc-ca-result-note{ color:var(--ink-light); font-size:0.88rem; margin-bottom:26px; }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:900px){
+  .mmc-ca-what-grid{ grid-template-columns:1fr; gap:36px; }
+  .mmc-ca-benefits-grid{ grid-template-columns:1fr; gap:28px; }
+  .mmc-ca-after-track{ grid-template-columns:1fr; gap:28px; }
+  .mmc-ca-after-line{ display:none; }
+}
+@media (max-width:800px){
+  .mmc-ca-dimension-grid{ grid-template-columns:1fr 1fr; }
+  .mmc-ca-check-list{ grid-template-columns:1fr; }
+}
+@media (max-width:560px){
+  .mmc-ca-section{ padding:52px 0; }
+  .mmc-ca-dimension-grid{ grid-template-columns:1fr; }
+  .mmc-ca-profile-grid{ grid-template-columns:1fr; }
+  .mmc-ca-start-card, .mmc-ca-quiz-card, .mmc-ca-result-card{ padding:26px; }
+}
+@media (max-width:420px){
+  .mmc-ca-quiz-nav{ flex-direction:column-reverse; gap:10px; }
+  .mmc-ca-quiz-nav button{ width:100%; justify-content:center; }
+}
+
+
+/* ==========================================================================
+   Append to CareerAssessment.css  (and DELETE any existing plain
+   ".mmc-ca-quiz-option:hover" rule - replace it with the one below)
+   ========================================================================== */
+
+.mmc-ca-quiz-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;   /* no grey flash on mobile taps */
+  transition: border-color .18s, background .18s, transform .12s, box-shadow .18s;
+}
+
+/* Hover ONLY on devices that really hover (mouse). On touch screens the
+   last-tapped position otherwise stays "hovered" on the next question -
+   this was half of the "previous answer looks marked" bug. */
+@media (hover: hover) and (pointer: fine) {
+  .mmc-ca-quiz-option:hover:not(:disabled):not(.selected) {
+    border-color: var(--mmc-orange, #f57c00);
+    background: rgba(245, 124, 0, 0.06);
+  }
+}
+
+/* Keyboard focus ring only for keyboard users, never after a tap/click */
+.mmc-ca-quiz-option:focus { outline: none; }
+.mmc-ca-quiz-option:focus-visible {
+  outline: 2px solid var(--mmc-orange, #f57c00);
+  outline-offset: 2px;
+}
+
+.mmc-ca-quiz-option:active:not(:disabled) { transform: scale(0.985); }
+
+.mmc-ca-quiz-option.selected {
+  border-color: var(--mmc-orange, #f57c00);
+  background: rgba(245, 124, 0, 0.12);
+  box-shadow: 0 0 0 3px rgba(245, 124, 0, 0.15);
+}
+
+.mmc-ca-quiz-option-key {
+  flex: 0 0 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.06);
+}
+.mmc-ca-quiz-option.selected .mmc-ca-quiz-option-key {
+  background: var(--mmc-orange, #f57c00);
+  color: #fff;
+}
+.mmc-ca-quiz-option-label { flex: 1; }
+.mmc-ca-quiz-option-tick {
+  font-weight: 700;
+  color: var(--mmc-orange, #f57c00);
+  animation: mmc-ca-pop .22s ease-out;
+}
+
+/* Slide transition between questions */
+.mmc-ca-quiz-slide.slide-forward { animation: mmc-ca-in-right .28s ease-out; }
+.mmc-ca-quiz-slide.slide-back    { animation: mmc-ca-in-left  .28s ease-out; }
+
+@keyframes mmc-ca-in-right { from { opacity: 0; transform: translateX(24px); }  to { opacity: 1; transform: none; } }
+@keyframes mmc-ca-in-left  { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes mmc-ca-pop      { from { transform: scale(0.4); opacity: 0; }         to { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mmc-ca-quiz-slide, .mmc-ca-quiz-option-tick { animation: none; }
+}
+
+/* Section pills: done state + small counter */
+.mmc-ca-section-pill small { opacity: .7; font-weight: 500; }
+.mmc-ca-section-pill.is-done { opacity: .85; }
+
+.mmc-ca-quiz-nav { display: flex; justify-content: space-between; gap: 10px; }
+.mmc-ca-quiz-hint { margin-top: 10px; font-size: 12px; opacity: .55; text-align: center; }
+@media (hover: none) { .mmc-ca-quiz-hint, .mmc-ca-quiz-option-key { display: none; } }

@@ -1,0 +1,91 @@
+/* Replace your existing CollegeSpotlight.css with this file. */
+
+.mmc-spot-section { padding: 64px 0; background: linear-gradient(180deg, #eef6fd 0%, #fff7ef 100%); }
+
+.mmc-spot-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+.mmc-spot-head h2 { margin: 8px 0; font-size: clamp(1.7rem, 3vw, 2.4rem); color: #0f2a4a; }
+.mmc-spot-head p { margin: 0; max-width: 560px; color: #5b6b80; }
+.mmc-spot-eyebrow { display: inline-block; padding: 6px 14px; border-radius: 999px; background: linear-gradient(90deg, #f57c00, #0174cc); color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.mmc-spot-grad { background: linear-gradient(90deg, #f57c00, #0174cc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.mmc-spot-subhead { margin: 0 0 16px; font-size: 1.3rem; color: #0f2a4a; }
+.mmc-spot-subhead span { color: #d32f2f; }
+
+/* ---------- Category cards ---------- */
+.mmc-spot-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 44px; }
+.mmc-spot-cat {
+  position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 18px; min-height: 108px; border-radius: 14px; background: #fff; border: 1px solid #dbe7f3;
+  text-decoration: none; color: inherit; overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.mmc-spot-cat:hover { transform: translateY(-3px); border-color: #f57c00; box-shadow: 0 10px 24px rgba(15, 42, 74, .12); }
+.mmc-spot-cat-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mmc-spot-cat-text strong { font-size: 1rem; line-height: 1.25; color: #0f2a4a; }
+.mmc-spot-cat-text small { color: #f57c00; font-weight: 600; font-size: .82rem; }
+.mmc-spot-cat-text em { font-style: normal; font-size: .74rem; color: #7a8899; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mmc-spot-cat-icon { flex: none; width: 52px; height: 52px; display: grid; place-items: center; font-size: 1.7rem; border-radius: 14px; background: #eef6fd; }
+
+/* ---------- Slider ---------- */
+.mmc-spot-slider-head { display: flex; justify-content: space-between; align-items: center; }
+.mmc-spot-arrows { display: flex; gap: 8px; margin-bottom: 16px; }
+.mmc-spot-arrows button {
+  width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid #0174cc; background: #fff; color: #0174cc;
+  display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s, opacity .15s;
+}
+.mmc-spot-arrows button svg { display: block; stroke: currentColor; }
+.mmc-spot-arrows button:hover:not(:disabled) { background: #0174cc; color: #fff; }
+.mmc-spot-arrows button:disabled { opacity: .35; cursor: default; }
+
+.mmc-spot-track {
+  display: flex; gap: 18px; overflow-x: auto; padding: 4px 2px 18px;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.mmc-spot-track::-webkit-scrollbar { display: none; }
+
+/* Card is now a <button> (opens the interest form first) - reset button styles */
+.mmc-spot-card {
+  flex: 0 0 300px; scroll-snap-align: start; display: flex; flex-direction: column;
+  background: #fff; border-radius: 16px; border: 1px solid #dbe7f3; overflow: hidden;
+  text-decoration: none; color: inherit; box-shadow: 0 4px 14px rgba(15, 42, 74, .06);
+  transition: transform .18s ease, box-shadow .18s ease;
+  padding: 0; margin: 0; text-align: left; font: inherit; cursor: pointer; align-items: stretch;
+}
+.mmc-spot-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15, 42, 74, .14); }
+.mmc-spot-card:focus-visible { outline: 2px solid #0174cc; outline-offset: 2px; }
+
+.mmc-spot-photo { position: relative; height: 160px; background: #eaf2fa; overflow: hidden; }
+.mmc-spot-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mmc-spot-rank, .mmc-spot-top { position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.mmc-spot-rank { left: 10px; background: #0f2a4a; color: #fff; }
+.mmc-spot-top { right: 10px; background: #f57c00; color: #fff; }
+
+.mmc-spot-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; flex: 1; }
+/* College names in the DB often contain the full address - clamp to 2 lines */
+.mmc-spot-body strong { font-size: 1rem; line-height: 1.3; color: #0f2a4a; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mmc-spot-body small { display: flex; align-items: center; gap: 4px; color: #66768a; font-size: .8rem; }
+.mmc-spot-courses { display: flex; flex-wrap: wrap; gap: 6px; }
+.mmc-spot-course-chip { font-style: normal; font-size: .72rem; padding: 3px 8px; border-radius: 6px; background: #eef6fd; color: #0174cc; }
+.mmc-spot-course-more { background: #fff1e0; color: #c56200; }
+.mmc-spot-meta { margin-top: auto; font-size: .82rem; font-weight: 600; color: #c56200; }
+
+.mmc-spot-footer { text-align: center; margin-top: 8px; }
+.mmc-spot-link { display: inline-flex; align-items: center; gap: 6px; color: #0174cc; font-weight: 600; text-decoration: none; }
+.mmc-spot-link:hover { text-decoration: underline; }
+
+@media (max-width: 1024px) { .mmc-spot-cats { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 720px) {
+  .mmc-spot-cats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .mmc-spot-cat { padding: 14px; min-height: 96px; }
+  .mmc-spot-cat-text em { display: none; }
+  .mmc-spot-cat-icon { width: 42px; height: 42px; font-size: 1.4rem; }
+  .mmc-spot-card { flex-basis: 78%; }
+  .mmc-spot-arrows { display: none; } /* swipe on mobile */
+  .mmc-spot-cta { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mmc-spot-track { scroll-behavior: auto; }
+  .mmc-spot-card, .mmc-spot-cat { transition: none; }
+}
