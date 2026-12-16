@@ -89,7 +89,7 @@ export default function HeroHome() {
           )}
 
           <div className="mmc-hero-utils">
-            <span>Launch plans from ₹1</span>
+            {/* <span>Launch plans from ₹1</span> */}
             <Link to="/kcet-predictor">View KCET matches</Link>
           </div>
         </div>

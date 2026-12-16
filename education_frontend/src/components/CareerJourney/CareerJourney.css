@@ -472,3 +472,25 @@
     transform: none;
   }
 }
+/* ---- Fix: images overlapping the badges (desktop/tablet only) ---- */
+@media (min-width: 721px) {
+  .mmc-journey-visual {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 200px;
+    margin: 0 0 28px;
+  }
+  .mmc-journey-visual img {
+    width: auto;
+    height: auto;
+    max-width: 240px;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  /* badge centre = 200 (image) + 28 (gap) + 18 (half badge); line is 18px tall */
+  .mmc-journey-path { top: calc(200px + 28px + 9px); }
+}
+@media (min-width: 721px) and (max-width: 980px) {
+  .mmc-journey-visual { height: 170px; margin-bottom: 20px; }
+}

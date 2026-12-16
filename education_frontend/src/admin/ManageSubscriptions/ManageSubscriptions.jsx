@@ -5,12 +5,14 @@ import '../AdminCommon.css';
 
 const emptyPlan = { name: '', durationInDays: 30, price: 0, features: '' };
 
-// Individual (pay-per-tool) prices. Keys must match the backend /admin/tool-prices fields.
 const TOOL_PRICE_FIELDS = [
   { key: 'assessment', label: 'Career Assessment', hint: 'One-time fee for a single Career Assessment attempt' },
   { key: 'kcet', label: 'KCET Predictor', hint: 'One-time fee to unlock one KCET prediction' },
   { key: 'pgcet', label: 'PGCET Predictor', hint: 'One-time fee to unlock one PGCET prediction' },
 ];
+
+const STATUS_LABEL = { active: 'Active', cancelled: 'Inactive', expired: 'Expired' };
+const toDateInput = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
 
 export default function ManageSubscriptions() {
   const [tab, setTab] = useState('subscriptions');
@@ -22,7 +24,10 @@ export default function ManageSubscriptions() {
   const [form, setForm] = useState(emptyPlan);
   const [editingId, setEditingId] = useState(null);
 
-  // ---- individual tool pricing ----
+  // subscription edit
+  const [subEdit, setSubEdit] = useState(null);
+  const [subMsg, setSubMsg] = useState('');
+
   const [toolPrices, setToolPrices] = useState({ assessment: '', kcet: '', pgcet: '' });
   const [toolMsg, setToolMsg] = useState({ type: '', text: '' });
   const [toolSaving, setToolSaving] = useState(false);
@@ -32,9 +37,7 @@ export default function ManageSubscriptions() {
     .then((res) => { setSubs(res.data.subscriptions); setPagination(res.data.pagination); });
   const loadToolPrices = () => api.get('/admin/tool-prices')
     .then((res) => setToolPrices({
-      assessment: res.data.prices.assessment,
-      kcet: res.data.prices.kcet,
-      pgcet: res.data.prices.pgcet,
+      assessment: res.data.prices.assessment, kcet: res.data.prices.kcet, pgcet: res.data.prices.pgcet,
     }))
     .catch(() => setToolMsg({ type: 'error', text: 'Could not load tool prices.' }));
 
@@ -59,6 +62,34 @@ export default function ManageSubscriptions() {
     loadPlans();
   };
 
+  const toggleSub = async (s) => {
+    const next = s.status === 'active' ? 'cancelled' : 'active';
+    if (!window.confirm(next === 'active' ? 'Activate this subscription?' : 'Deactivate this subscription? The student will lose paid access.')) return;
+    try {
+      await api.put(`/admin/subscriptions/${s._id}`, { status: next });
+      loadSubs(page);
+    } catch (err) {
+      window.alert(err?.response?.data?.message || 'Could not update the subscription.');
+    }
+  };
+
+  const openSubEdit = (s) => {
+    setSubMsg('');
+    setSubEdit({ id: s._id, name: s.student?.fullName || 'Student', status: s.status, endDate: toDateInput(s.endDate) });
+  };
+
+  const saveSub = async (e) => {
+    e.preventDefault();
+    setSubMsg('');
+    try {
+      await api.put(`/admin/subscriptions/${subEdit.id}`, { status: subEdit.status, endDate: subEdit.endDate });
+      setSubEdit(null);
+      loadSubs(page);
+    } catch (err) {
+      setSubMsg(err?.response?.data?.message || 'Could not save.');
+    }
+  };
+
   const saveToolPrices = async (e) => {
     e.preventDefault();
     setToolMsg({ type: '', text: '' });
@@ -72,15 +103,9 @@ export default function ManageSubscriptions() {
     setToolSaving(true);
     try {
       const res = await api.put('/admin/tool-prices', {
-        assessment: Number(toolPrices.assessment),
-        kcet: Number(toolPrices.kcet),
-        pgcet: Number(toolPrices.pgcet),
+        assessment: Number(toolPrices.assessment), kcet: Number(toolPrices.kcet), pgcet: Number(toolPrices.pgcet),
       });
-      setToolPrices({
-        assessment: res.data.prices.assessment,
-        kcet: res.data.prices.kcet,
-        pgcet: res.data.prices.pgcet,
-      });
+      setToolPrices({ assessment: res.data.prices.assessment, kcet: res.data.prices.kcet, pgcet: res.data.prices.pgcet });
       setToolMsg({ type: 'success', text: 'Prices saved. Students will see the new prices right away.' });
     } catch (err) {
       setToolMsg({ type: 'error', text: err.response?.data?.message || 'Could not save prices.' });
@@ -94,7 +119,7 @@ export default function ManageSubscriptions() {
       <div className="mmc-admin-page-header">
         <div>
           <h1>Subscriptions</h1>
-          <p>Manage subscription plans, individual tool prices and view purchased subscriptions.</p>
+          <p>Manage subscription plans, individual tool prices and control purchased subscriptions.</p>
         </div>
         {tab === 'plans' && <button className="btn btn-primary" onClick={openNew}>+ New Plan</button>}
       </div>
@@ -159,22 +184,55 @@ export default function ManageSubscriptions() {
         <div className="card">
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Student</th><th>Plan</th><th>Amount</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
+              <thead><tr><th>Student</th><th>Plan</th><th>Amount</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
                 {subs.map((s) => (
                   <tr key={s._id}>
-                    <td>{s.student?.fullName} <br /><small>{s.student?.email}</small></td>
-                    <td>{s.plan?.name}</td>
+                    <td>{s.student ? <>{s.student.fullName} <br /><small>{s.student.email}</small></> : '—'}</td>
+                    <td>{s.plan?.name || '—'}</td>
                     <td>₹{s.amountPaid}</td>
                     <td>{new Date(s.startDate).toLocaleDateString()}</td>
                     <td>{new Date(s.endDate).toLocaleDateString()}</td>
-                    <td><span className={`badge ${s.status === 'active' ? 'badge-safe' : 'badge-dream'}`}>{s.status}</span></td>
+                    <td><span className={`badge ${s.status === 'active' ? 'badge-safe' : 'badge-dream'}`}>{STATUS_LABEL[s.status] || s.status}</span></td>
+                    <td className="mmc-admin-actions">
+                      <button className={s.status === 'active' ? 'mmc-admin-btn-delete' : 'mmc-admin-btn-edit'} onClick={() => toggleSub(s)}>
+                        {s.status === 'active' ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button className="mmc-admin-btn-edit" onClick={() => openSubEdit(s)}>Edit</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <AdminPagination pagination={pagination} onPageChange={setPage} />
+        </div>
+      )}
+
+      {subEdit && (
+        <div className="mmc-admin-modal-backdrop" onClick={() => setSubEdit(null)}>
+          <div className="mmc-admin-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Edit subscription - {subEdit.name}</h3>
+            <form onSubmit={saveSub}>
+              <div className="form-group">
+                <label>Status</label>
+                <select value={subEdit.status} onChange={(e) => setSubEdit({ ...subEdit, status: e.target.value })}>
+                  <option value="active">Active</option>
+                  <option value="cancelled">Inactive</option>
+                  <option value="expired">Expired</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>End date</label>
+                <input type="date" value={subEdit.endDate} onChange={(e) => setSubEdit({ ...subEdit, endDate: e.target.value })} required />
+              </div>
+              {subMsg && <p className="error-state">{subMsg}</p>}
+              <div className="mmc-admin-modal-actions">
+                <button type="button" className="btn btn-outline" onClick={() => setSubEdit(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Save</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

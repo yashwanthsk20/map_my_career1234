@@ -209,7 +209,7 @@ export default function StudentDashboard() {
                     <div className="mmc-dash-mini-colleges">
                       {data.myColleges.slice(0, 4).map((c) => (
                         <Link to={`/colleges/${c._id}`} key={c._id} className="mmc-dash-mini-college">
-                          <img src={getImageUrl(c.logo) || getImageUrl(c.image) || '/images/logo.png'} alt="" />
+                          <img src={getImageUrl(c.logo) || getImageUrl(c.image) || '/images/MapMyCareer 360 website.png'} alt="" />
                           <span>{c.name}</span>
                         </Link>
                       ))}

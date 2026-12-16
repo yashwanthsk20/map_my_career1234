@@ -1,25 +1,36 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { exportNodeToPdf } from '../../utils/pdfExport.js';
-import './CareerReportCard.css';
+import React, { useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { exportNodeToPdf } from "../../utils/pdfExport.js";
+import "./CareerReportCard.css";
 
-// Put your logo in /public/images/logo.png (or change this path).
+// Put your logo in /public/images/MapMyCareer 360 website.png (or change this path).
 // If the file is missing the header falls back to the text brand automatically.
-const LOGO_SRC = '/images/logo.png';
-const BRAND = 'MapMyCareer360';
+const LOGO_SRC = "/images/MapMyCareer 360 website.png";
+const BRAND = "MapMyCareer360";
 
 const SECTION_LABELS = {
-  interest: 'Interests',
-  aptitude: 'Aptitude',
-  personality: 'Personality',
-  adaptive: 'Career Orientation',
+  interest: "Interests",
+  aptitude: "Aptitude",
+  personality: "Personality",
+  adaptive: "Career Orientation",
 };
 
 function formatDate(d) {
-  return d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+  return d
+    ? new Date(d).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
 }
 function formatTime(d) {
-  return d ? new Date(d).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
+  return d
+    ? new Date(d).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
 }
 function fmtDuration(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
@@ -29,7 +40,12 @@ function fmtDuration(sec) {
   return r ? `${m} min ${r} sec` : `${m} min`;
 }
 
-export default function CareerReportCard({ report, studentName, student, compact }) {
+export default function CareerReportCard({
+  report,
+  studentName,
+  student,
+  compact,
+}) {
   const nodeRef = useRef(null);
   const [exporting, setExporting] = useState(false);
   const [logoOk, setLogoOk] = useState(true);
@@ -42,23 +58,32 @@ export default function CareerReportCard({ report, studentName, student, compact
   const info = report?.studentInfo || {};
   const time = r.timeTaken || null;
 
-  const rankedScores = useMemo(() => Object.entries(scores).sort((a, b) => b[1] - a[1]), [scores]);
+  const rankedScores = useMemo(
+    () => Object.entries(scores).sort((a, b) => b[1] - a[1]),
+    [scores],
+  );
   const maxScore = rankedScores[0]?.[1] || 1;
-  const totalScore = rankedScores.reduce((sum, [, v]) => sum + Number(v || 0), 0) || 1;
+  const totalScore =
+    rankedScores.reduce((sum, [, v]) => sum + Number(v || 0), 0) || 1;
 
   if (!report) return null;
 
   // Student details: prefer what was saved with the report, fall back to the logged-in student
   const details = {
-    name: info.fullName || studentName || student?.fullName || 'Student',
-    email: info.email || student?.email || '',
-    phone: info.phone || student?.phone || '',
-    gender: info.gender || student?.gender || '',
+    name: info.fullName || studentName || student?.fullName || "Student",
+    email: info.email || student?.email || "",
+    phone: info.phone || student?.phone || "",
+    gender: info.gender || student?.gender || "",
   };
-  const reportId = report._id ? `MMC-${String(report._id).slice(-6).toUpperCase()}` : '';
+  const reportId = report._id
+    ? `MMC-${String(report._id).slice(-6).toUpperCase()}`
+    : "";
 
-  const allCareers = r.top10Careers?.length ? r.top10Careers : (r.top3Careers || []);
-  const visibleCareers = exporting || showAllCareers ? allCareers : allCareers.slice(0, 3);
+  const allCareers = r.top10Careers?.length
+    ? r.top10Careers
+    : r.top3Careers || [];
+  const visibleCareers =
+    exporting || showAllCareers ? allCareers : allCareers.slice(0, 3);
 
   const downloadPdf = async () => {
     if (!nodeRef.current) return;
@@ -69,26 +94,39 @@ export default function CareerReportCard({ report, studentName, student, compact
       await new Promise((res) => setTimeout(res, 250));
       await exportNodeToPdf(
         nodeRef.current,
-        `career-report-${details.name.replace(/\s+/g, '-').toLowerCase()}.pdf`,
+        `career-report-${details.name.replace(/\s+/g, "-").toLowerCase()}.pdf`,
       );
     } finally {
       setExporting(false);
     }
   };
 
-  const pace = time && time.estimatedSeconds
-    ? (time.totalSeconds <= time.estimatedSeconds * 0.6 ? 'Quick decision-maker'
-      : time.totalSeconds <= time.estimatedSeconds * 1.4 ? 'Balanced pace' : 'Thoughtful & deliberate')
-    : '';
+  const pace =
+    time && time.estimatedSeconds
+      ? time.totalSeconds <= time.estimatedSeconds * 0.6
+        ? "Quick decision-maker"
+        : time.totalSeconds <= time.estimatedSeconds * 1.4
+          ? "Balanced pace"
+          : "Thoughtful & deliberate"
+      : "";
 
   return (
-    <div className={`mmc-report-wrap${compact ? ' is-compact' : ''}${exporting ? ' is-exporting' : ''}`}>
+    <div
+      className={`mmc-report-wrap${compact ? " is-compact" : ""}${exporting ? " is-exporting" : ""}`}
+    >
       {!compact && (
         <div className="mmc-report-actions">
-          <button type="button" className="btn btn-primary" onClick={downloadPdf} disabled={exporting}>
-            {exporting ? 'Preparing PDF...' : '⬇ Download PDF Report'}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={downloadPdf}
+            disabled={exporting}
+          >
+            {exporting ? "Preparing PDF..." : "⬇ Download PDF Report"}
           </button>
-          <Link to="/dashboard" className="btn btn-outline">Go to Dashboard →</Link>
+          <Link to="/dashboard" className="btn btn-outline">
+            Go to Dashboard →
+          </Link>
         </div>
       )}
 
@@ -100,7 +138,13 @@ export default function CareerReportCard({ report, studentName, student, compact
         <header className="mmc-report-topbar">
           <div className="mmc-report-brand">
             {logoOk ? (
-              <img src={LOGO_SRC} alt={BRAND} className="mmc-report-logo" crossOrigin="anonymous" onError={() => setLogoOk(false)} />
+              <img
+                src={LOGO_SRC}
+                alt={BRAND}
+                className="mmc-report-logo"
+                crossOrigin="anonymous"
+                onError={() => setLogoOk(false)}
+              />
             ) : (
               <span className="mmc-report-logo-text">{BRAND}</span>
             )}
@@ -109,7 +153,8 @@ export default function CareerReportCard({ report, studentName, student, compact
             <span className="mmc-report-badge">Career Assessment Report</span>
             <small>
               {reportId && <>ID {reportId} · </>}
-              {formatDate(report.createdAt)}{report.createdAt ? ` · ${formatTime(report.createdAt)}` : ''}
+              {formatDate(report.createdAt)}
+              {report.createdAt ? ` · ${formatTime(report.createdAt)}` : ""}
             </small>
           </div>
         </header>
@@ -117,18 +162,41 @@ export default function CareerReportCard({ report, studentName, student, compact
         {/* ---------- Title + archetype ---------- */}
         <div className="mmc-report-head">
           <p className="mmc-report-eyebrow">Your career archetype</p>
-          <h2>{r.archetype || 'Your Career Profile'}</h2>
+          <h2>{r.archetype || "Your Career Profile"}</h2>
         </div>
 
         {/* ---------- Student details ---------- */}
         <section className="mmc-report-student">
-          <div className="mmc-report-avatar" aria-hidden="true">{details.name.charAt(0).toUpperCase()}</div>
+          <div className="mmc-report-avatar" aria-hidden="true">
+            {details.name.charAt(0).toUpperCase()}
+          </div>
           <div className="mmc-report-student-grid">
-            <div><span>Student</span><strong>{details.name}</strong></div>
-            {details.email && <div><span>Email</span><strong>{details.email}</strong></div>}
-            {details.phone && <div><span>Phone</span><strong>{details.phone}</strong></div>}
-            {details.gender && <div><span>Gender</span><strong>{details.gender}</strong></div>}
-            <div><span>Assessed on</span><strong>{formatDate(report.createdAt) || '-'}</strong></div>
+            <div>
+              <span>Student</span>
+              <strong>{details.name}</strong>
+            </div>
+            {details.email && (
+              <div>
+                <span>Email</span>
+                <strong>{details.email}</strong>
+              </div>
+            )}
+            {details.phone && (
+              <div>
+                <span>Phone</span>
+                <strong>{details.phone}</strong>
+              </div>
+            )}
+            {details.gender && (
+              <div>
+                <span>Gender</span>
+                <strong>{details.gender}</strong>
+              </div>
+            )}
+            <div>
+              <span>Assessed on</span>
+              <strong>{formatDate(report.createdAt) || "-"}</strong>
+            </div>
           </div>
         </section>
 
@@ -136,7 +204,7 @@ export default function CareerReportCard({ report, studentName, student, compact
         <section className="mmc-report-stats">
           <div className="mmc-report-stat is-primary">
             <span>Best-fit field</span>
-            <strong>{r.topField || '-'}</strong>
+            <strong>{r.topField || "-"}</strong>
           </div>
           {r.secondField && (
             <div className="mmc-report-stat">
@@ -158,24 +226,32 @@ export default function CareerReportCard({ report, studentName, student, compact
           )}
         </section>
 
-        {r.stream && <p className="mmc-report-stream"><strong>Recommended stream:</strong> {r.stream}</p>}
+        {r.stream && (
+          <p className="mmc-report-stream">
+            <strong>Recommended stream:</strong> {r.stream}
+          </p>
+        )}
 
         {/* ---------- Timing breakdown ---------- */}
         {time && (
           <section className="mmc-report-section">
             <h4>Time Breakdown</h4>
             <div className="mmc-report-time-grid">
-              {Object.entries(time.sections || {}).filter(([, v]) => v > 0).map(([key, sec]) => (
-                <div className="mmc-report-time-chip" key={key}>
-                  <span>{SECTION_LABELS[key] || key}</span>
-                  <strong>{fmtDuration(sec)}</strong>
-                </div>
-              ))}
+              {Object.entries(time.sections || {})
+                .filter(([, v]) => v > 0)
+                .map(([key, sec]) => (
+                  <div className="mmc-report-time-chip" key={key}>
+                    <span>{SECTION_LABELS[key] || key}</span>
+                    <strong>{fmtDuration(sec)}</strong>
+                  </div>
+                ))}
             </div>
             <p className="mmc-report-note">
               {time.questionCount} questions answered
-              {time.estimatedSeconds ? ` · expected about ${fmtDuration(time.estimatedSeconds)}` : ''}
-              {pace ? ` · ${pace}` : ''}
+              {time.estimatedSeconds
+                ? ` · expected about ${fmtDuration(time.estimatedSeconds)}`
+                : ""}
+              {pace ? ` · ${pace}` : ""}
             </p>
           </section>
         )}
@@ -183,7 +259,9 @@ export default function CareerReportCard({ report, studentName, student, compact
         {/* ---------- Field scores (click a bar to focus it) ---------- */}
         {rankedScores.length > 0 && (
           <section className="mmc-report-section">
-            <h4>Your Field Scores <small>tap a bar to highlight</small></h4>
+            <h4>
+              Your Field Scores <small>tap a bar to highlight</small>
+            </h4>
             <div className="mmc-report-bars">
               {rankedScores.map(([field, score], i) => {
                 const pct = Math.round((score / totalScore) * 100);
@@ -191,18 +269,25 @@ export default function CareerReportCard({ report, studentName, student, compact
                 return (
                   <button
                     type="button"
-                    className={`mmc-report-bar-row${activeField === field ? ' is-active' : ''}${dim ? ' is-dim' : ''}`}
+                    className={`mmc-report-bar-row${activeField === field ? " is-active" : ""}${dim ? " is-dim" : ""}`}
                     key={field}
-                    onClick={() => setActiveField(activeField === field ? null : field)}
+                    onClick={() =>
+                      setActiveField(activeField === field ? null : field)
+                    }
                   >
                     <span className="mmc-report-bar-label">{field}</span>
                     <span className="mmc-report-bar-track">
                       <span
                         className={`mmc-report-bar-fill accent-${i % 4}`}
-                        style={{ width: `${Math.max(6, (score / maxScore) * 100)}%` }}
+                        style={{
+                          width: `${Math.max(6, (score / maxScore) * 100)}%`,
+                        }}
                       />
                     </span>
-                    <span className="mmc-report-bar-score">{score}<small> · {pct}%</small></span>
+                    <span className="mmc-report-bar-score">
+                      {score}
+                      <small> · {pct}%</small>
+                    </span>
                   </button>
                 );
               })}
@@ -221,7 +306,7 @@ export default function CareerReportCard({ report, studentName, student, compact
                   <button
                     type="button"
                     key={c.name}
-                    className={`mmc-report-career-card${open ? ' is-open' : ''}`}
+                    className={`mmc-report-career-card${open ? " is-open" : ""}`}
                     onClick={() => setOpenCareer(open ? null : c.name)}
                   >
                     <span className="mmc-report-career-rank">{i + 1}</span>
@@ -234,8 +319,14 @@ export default function CareerReportCard({ report, studentName, student, compact
               })}
             </div>
             {allCareers.length > 3 && !exporting && (
-              <button type="button" className="mmc-report-more" onClick={() => setShowAllCareers((v) => !v)}>
-                {showAllCareers ? 'Show fewer' : `Show all ${allCareers.length} careers`}
+              <button
+                type="button"
+                className="mmc-report-more"
+                onClick={() => setShowAllCareers((v) => !v)}
+              >
+                {showAllCareers
+                  ? "Show fewer"
+                  : `Show all ${allCareers.length} careers`}
               </button>
             )}
           </section>
@@ -245,7 +336,9 @@ export default function CareerReportCard({ report, studentName, student, compact
           <section className="mmc-report-section">
             <h4>Suggested Courses</h4>
             <div className="mmc-report-chips">
-              {r.courses.map((c) => <span key={c}>{c}</span>)}
+              {r.courses.map((c) => (
+                <span key={c}>{c}</span>
+              ))}
             </div>
           </section>
         )}
@@ -273,13 +366,21 @@ export default function CareerReportCard({ report, studentName, student, compact
             {r.strengths?.length > 0 && (
               <div>
                 <h4>Strengths</h4>
-                <ul className="mmc-report-list is-good">{r.strengths.map((s) => <li key={s}>{s}</li>)}</ul>
+                <ul className="mmc-report-list is-good">
+                  {r.strengths.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
               </div>
             )}
             {r.growthAreas?.length > 0 && (
               <div>
                 <h4>Growth Areas</h4>
-                <ul className="mmc-report-list is-growth">{r.growthAreas.map((s) => <li key={s}>{s}</li>)}</ul>
+                <ul className="mmc-report-list is-growth">
+                  {r.growthAreas.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
               </div>
             )}
           </section>
@@ -287,14 +388,25 @@ export default function CareerReportCard({ report, studentName, student, compact
 
         {(r.workStyle || r.growth) && (
           <section className="mmc-report-section mmc-report-footnote">
-            {r.workStyle && <p><strong>Work style fit:</strong> {r.workStyle}</p>}
-            {r.growth && <p><strong>Career growth outlook:</strong> {r.growth}</p>}
+            {r.workStyle && (
+              <p>
+                <strong>Work style fit:</strong> {r.workStyle}
+              </p>
+            )}
+            {r.growth && (
+              <p>
+                <strong>Career growth outlook:</strong> {r.growth}
+              </p>
+            )}
           </section>
         )}
 
         <footer className="mmc-report-footer">
           <span>{BRAND} · Career Assessment</span>
-          <span>This report is a guidance tool, not a final decision. Talk to a counsellor for next steps.</span>
+          <span>
+            This report is a guidance tool, not a final decision. Talk to a
+            counsellor for next steps.
+          </span>
         </footer>
       </div>
     </div>

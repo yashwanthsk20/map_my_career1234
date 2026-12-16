@@ -36,7 +36,7 @@ export default function About() {
             <h2>
               <AnimatedText>Ready to map your career?</AnimatedText>
             </h2>
-            <p>Start with a free assessment. Launch plans are ₹1.</p>
+           <p>Talk to our counsellors and take the first step today.</p>
           </MotionReveal>
           <MotionReveal delay={90}>
             <Link to="/register" className="btn btn-ink">

@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import OutlineIcon from '../../components/icons/OutlineIcon.jsx';
 import AnimatedText from '../../motion/AnimatedText.jsx';
-import MotionReveal, { staggerDelay } from '../../motion/MotionReveal.jsx';
 
 export default function AboutHero() {
   const scrollToStory = () => {
@@ -41,26 +40,6 @@ export default function AboutHero() {
             <span className="mmc-about-hero-chip mmc-about-hero-chip--orange">Since day one</span>
             <span className="mmc-about-hero-chip mmc-about-hero-chip--blue">Karnataka first</span>
           </div>
-
-          <MotionReveal variant="left" delay={staggerDelay(1)} className="mmc-float-card mmc-float-card--tl mmc-float">
-          <div className="mmc-float-avatar mmc-float-avatar--lime">
-  <img src="/images/rajeev.png" alt="Rajeev M P" />
-</div>
-            <div>
-              <strong>Rajeev M P</strong>
-              <span>Career Counsellor</span>
-            </div>
-          </MotionReveal>
-
-          <MotionReveal variant="right" delay={staggerDelay(2)} className="mmc-float-card mmc-float-card--tr mmc-float">
-           <div className="mmc-float-avatar mmc-float-avatar--teal">
-  <img src="/images/raksith.png" alt="Rakshith Kumar" />
-</div>
-            <div>
-              <strong>Rakshith Kumar</strong>
-              <span>Admissions Head</span>
-            </div>
-          </MotionReveal>
         </div>
       </div>
     </section>

@@ -26,6 +26,8 @@ export default function ManageAssessments() {
   const [form, setForm] = useState(emptyForm());
   const [error, setError] = useState('');
   const [uploadMsg, setUploadMsg] = useState('');
+  const [video, setVideo] = useState({ videoUrl: '', videoTitle: '' });
+  const [videoMsg, setVideoMsg] = useState('');
   const fileRef = useRef(null);
 
   const loadQuestions = () => api.get('/admin/assessment-questions').then((res) => setQuestions(res.data.questions));
@@ -33,8 +35,44 @@ export default function ManageAssessments() {
   const loadResults = (p = page) => api.get('/admin/assessment-results', { params: { page: p, limit: 15 } })
     .then((res) => { setResults(res.data.results); setPagination(res.data.pagination); });
 
-  useEffect(() => { loadQuestions(); loadFields(); }, []);
+  useEffect(() => {
+    loadQuestions();
+    loadFields();
+    api.get('/admin/assessment-settings')
+      .then((res) => setVideo({
+        videoUrl: res.data.settings.videoUrl || '',
+        videoTitle: res.data.settings.videoTitle || '',
+      }))
+      .catch(() => {});
+  }, []);
   useEffect(() => { if (tab === 'results') loadResults(page); }, [tab, page]); // eslint-disable-line
+
+  const downloadFile = async (url, filename) => {
+    try {
+      const res = await api.get(url, { responseType: 'blob' });
+      const href = URL.createObjectURL(res.data);
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(href);
+    } catch {
+      alert('Download failed. Please try again.');
+    }
+  };
+
+  const saveVideo = async (e) => {
+    e.preventDefault();
+    setVideoMsg('');
+    try {
+      await api.put('/admin/assessment-settings', video);
+      setVideoMsg('Saved. The video now shows on the assessment start page.');
+    } catch (err) {
+      setVideoMsg(err?.response?.data?.message || 'Could not save.');
+    }
+  };
 
   const openNew = () => { setForm(emptyForm()); setError(''); setShowModal(true); };
 
@@ -102,10 +140,17 @@ export default function ManageAssessments() {
       <div className="mmc-admin-page-header">
         <div>
           <h1>Career Assessments</h1>
-          <p>Manage the weighted question bank (by career field) and review student results.</p>
+          <p>Manage the weighted question bank (by career field), the intro video, and review student results.</p>
         </div>
         {tab === 'questions' && (
           <div className="mmc-ca-admin-header-actions">
+            <button
+              className="btn btn-outline"
+              type="button"
+              onClick={() => downloadFile('/admin/assessment-questions/template', 'assessment-questions-template.xlsx')}
+            >
+              ⬇ Download Template
+            </button>
             <label className="btn btn-outline mmc-ca-upload-btn">
               ⬆ Upload Excel
               <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" onChange={uploadExcel} hidden />
@@ -113,15 +158,49 @@ export default function ManageAssessments() {
             <button className="btn btn-primary" onClick={openNew}>+ Add Question</button>
           </div>
         )}
+        {tab === 'results' && (
+          <button
+            className="btn btn-primary"
+            type="button"
+            onClick={() => downloadFile('/admin/assessment-results/export', 'assessment-results.xlsx')}
+          >
+            ⬇ Download Results (Excel)
+          </button>
+        )}
       </div>
-      {uploadMsg && <p className="mmc-ca-upload-msg">{uploadMsg}</p>}
+      {tab === 'questions' && uploadMsg && <p className="mmc-ca-upload-msg">{uploadMsg}</p>}
 
       <div className="mmc-dash-tabs" style={{ marginBottom: 20 }}>
         <button className={tab === 'questions' ? 'active' : ''} onClick={() => setTab('questions')}>Question Bank</button>
         <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>Results</button>
+        <button className={tab === 'video' ? 'active' : ''} onClick={() => setTab('video')}>Intro Video</button>
       </div>
 
-      {tab === 'results' ? (
+      {tab === 'video' && (
+        <div className="card" style={{ padding: 20, maxWidth: 640 }}>
+          <form onSubmit={saveVideo}>
+            <div className="form-group">
+              <label>YouTube link</label>
+              <input
+                placeholder="https://www.youtube.com/watch?v=..."
+                value={video.videoUrl}
+                onChange={(e) => setVideo({ ...video, videoUrl: e.target.value })}
+              />
+            </div>
+            <div className="form-group">
+              <label>Video title (optional)</label>
+              <input value={video.videoTitle} onChange={(e) => setVideo({ ...video, videoTitle: e.target.value })} />
+            </div>
+            <button className="btn btn-primary" type="submit">Save</button>
+            {videoMsg && <p style={{ marginTop: 10 }}>{videoMsg}</p>}
+            <p style={{ marginTop: 10, fontSize: '0.85rem', color: 'var(--mmc-muted)' }}>
+              Leave the link empty to hide the video from the assessment page.
+            </p>
+          </form>
+        </div>
+      )}
+
+      {tab === 'results' && (
         <div className="card">
           {results.length === 0 ? <div className="empty-state">No assessment results yet.</div> : (
             <div className="table-wrap">
@@ -143,7 +222,9 @@ export default function ManageAssessments() {
           )}
           <AdminPagination pagination={pagination} onPageChange={setPage} />
         </div>
-      ) : (
+      )}
+
+      {tab === 'questions' && (
         <div className="card">
           <div className="mmc-ca-category-filter">
             <button className={!categoryFilter ? 'active' : ''} onClick={() => setCategoryFilter('')}>All</button>

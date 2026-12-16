@@ -1,40 +1,41 @@
-import React from 'react';
+import React from "react";
 
-import MotionReveal, { staggerDelay } from '../../motion/MotionReveal.jsx';
-import AnimatedText from '../../motion/AnimatedText.jsx';
-import OutlineIcon from '../../components/icons/OutlineIcon.jsx';
-import ErrorBoundary from '../../components/ErrorBoundary.jsx';
-import ContactForm from './ContactForm.jsx';
-import SplineScene from './SplineScene.jsx';
-import Faq from './Faq.jsx';
+import MotionReveal, { staggerDelay } from "../../motion/MotionReveal.jsx";
+import AnimatedText from "../../motion/AnimatedText.jsx";
+import OutlineIcon from "../../components/icons/OutlineIcon.jsx";
+import ErrorBoundary from "../../components/ErrorBoundary.jsx";
+import ContactForm from "./ContactForm.jsx";
+import SplineScene from "./SplineScene.jsx";
+import Faq from "./Faq.jsx";
 
-import './Contact.css';
+import "./Contact.css";
 
 const REACH = [
   {
-    icon: 'pin',
+    icon: "pin",
     href: null,
-    label: 'Kasturi Nagar, Bangalore',
+    label:
+      "MapMyCareer 360, 38/11, 2nd Floor, 3rd Cross, G Block, Sahakarnagar, Bengaluru, Karnataka, INDIA 560 092",
   },
   {
-    icon: 'phone',
-    href: 'tel:+919008804368',
-    label: '+91 90088 04368',
+    icon: "phone",
+    href: "tel:+919008804368",
+    label: "+91 90088 04368",
   },
   {
-    icon: 'phone',
-    href: 'tel:+916366018352',
-    label: '+91 63660 18352',
+    icon: "phone",
+    href: "tel:+916366018352",
+    label: "+91 63660 18352",
   },
   {
-    icon: 'mail',
-    href: 'mailto:info@mapmycareer360.com',
-    label: 'info@mapmycareer360.com',
+    icon: "mail",
+    href: "mailto:queries.mmc360@gmail.com",
+    label: "queries.mmc360@gmail.com",
   },
   {
-    icon: 'whatsapp',
-    href: 'https://wa.link/czgq77',
-    label: 'WhatsApp a counsellor',
+    icon: "whatsapp",
+    href: "https://wa.link/czgq77",
+    label: "WhatsApp a counsellor",
     external: true,
   },
 ];
@@ -49,7 +50,9 @@ const REACH = [
  */
 function SafeIcon({ name, size }) {
   return (
-    <ErrorBoundary fallback={<span className="mmc-icon-fallback" aria-hidden="true" />}>
+    <ErrorBoundary
+      fallback={<span className="mmc-icon-fallback" aria-hidden="true" />}
+    >
       <OutlineIcon name={name} size={size} />
     </ErrorBoundary>
   );
@@ -59,37 +62,31 @@ function Contact() {
   return (
     <div className="mmc-contact-page">
       <section className="container mmc-contact-shell">
-
         <MotionReveal className="mmc-contact-head">
-          <p className="mmc-section-eyebrow">
+          {/* <p className="mmc-section-eyebrow">
             Contact us
-          </p>
+          </p> */}
 
           <h1>
-            <AnimatedText>
-              Contact Us
-            </AnimatedText>
+            <AnimatedText>Contact Us</AnimatedText>
           </h1>
 
           <p>
-            Have a question or want to know more?
-            We'd love to hear from you.
+            Have a question or want to know more? We'd love to hear from you.
           </p>
         </MotionReveal>
 
         <div className="mmc-contact-split">
+          <img
+            src="/images/contactus.jpg"
+            alt="Contact us"
+            loading="lazy"
+            className=""
+          />
 
-        
-            <img src="/images/contactus.jpg" alt="Contact us" loading="lazy" className=''/>
-          
-
-          <MotionReveal
-            className="mmc-contact-panel"
-            delay={140}
-          >
+          <MotionReveal className="mmc-contact-panel" delay={140}>
             <ContactForm />
           </MotionReveal>
-
         </div>
 
         <ul className="mmc-contact-reach">
@@ -104,21 +101,17 @@ function Contact() {
               {item.href ? (
                 <a
                   href={item.href}
-                  {...(
-                    item.external
-                      ? {
-                          target: '_blank',
-                          rel: 'noreferrer',
-                        }
-                      : {}
-                  )}
+                  {...(item.external
+                    ? {
+                        target: "_blank",
+                        rel: "noreferrer",
+                      }
+                    : {})}
                 >
                   {item.label}
                 </a>
               ) : (
-                <span>
-                  {item.label}
-                </span>
+                <span>{item.label}</span>
               )}
             </MotionReveal>
           ))}
@@ -127,7 +120,6 @@ function Contact() {
         <MotionReveal delay={160}>
           <Faq />
         </MotionReveal>
-
       </section>
     </div>
   );

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 
 import { AuthProvider } from './context/AuthContext.jsx';
 import { AdminAuthProvider } from './context/AdminAuthContext.jsx';
@@ -51,12 +51,23 @@ import ManagePgcetData from './admin/ManagePgcetData/ManagePgcetData.jsx';
 import ManageColleges from './admin/ManageColleges/ManageColleges.jsx';
 import ManageCourses from './admin/ManageCourses/ManageCourses.jsx';
 import ManageSlider from './admin/ManageSlider/ManageSlider.jsx';
+import ManageTicker from './admin/ManageTicker/ManageTicker.jsx';
+import ManageGallery from './admin/ManageGallery/ManageGallery.jsx';
 import ManagePages from './admin/ManagePages/ManagePages.jsx';
 import Reports from './admin/Reports/Reports.jsx';
 import AdminSettings from './admin/AdminSettings/AdminSettings.jsx';
 import ManagePredictorLeads from './admin/ManagePredictorLeads/ManagePredictorLeads.jsx';
 import ManageKyc from './admin/ManageKyc/ManageKyc.jsx';
 
+// Resets scroll to the top whenever the page (route) changes
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) return; // let #anchor links work
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
 
 // Layout wrapper for all public-facing pages (Navbar + Footer)
 function PublicLayout({ children }) {
@@ -76,6 +87,7 @@ function PublicLayout({ children }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthProvider>
         <AdminAuthProvider>
           <Routes>
@@ -125,8 +137,10 @@ export default function App() {
               <Route path="predictor-leads" element={<ManagePredictorLeads />} />
               <Route path="colleges" element={<ManageColleges />} />
               <Route path="courses" element={<ManageCourses />} />
-              
+
               <Route path="sliders" element={<ManageSlider />} />
+              <Route path="ticker" element={<ManageTicker />} />
+              <Route path="gallery" element={<ManageGallery />} />
               <Route path="pages" element={<ManagePages />} />
               <Route path="reports" element={<Reports />} />
               <Route path="settings" element={<AdminSettings />} />

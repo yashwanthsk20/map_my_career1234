@@ -43,7 +43,7 @@ export default function Home() {
         <div className="container mmc-cta-band-inner">
           <MotionReveal strong>
             <h2><AnimatedText>Ready to map your career?</AnimatedText></h2>
-            <p>Start with a free assessment. Launch plans are ₹1.</p>
+            <p>Talk to our counsellors and take the first step today.</p>
           </MotionReveal>
           <MotionReveal delay={90}>
             <Link to="/register" className="btn btn-ink">Get started free <OutlineIcon name="arrow" size={16} /></Link>

@@ -8,10 +8,12 @@ import './ManageColleges.css';
 // options for the College page "Area" and "Course Type" filters
 const AREA_OPTIONS = ['North', 'South', 'East', 'West', 'Central'];
 const COURSE_TYPE_OPTIONS = ['Full Time', 'Part Time', 'Online'];
+const CATEGORY_OPTIONS = [1, 2, 3, 4];
 
 const emptyForm = {
   name: '', code: '', location: '', state: '', type: 'Private',
   area: '',
+  category: '', // college category 1-4 (drives admission commission)
   courseTypes: ['Full Time'],
   establishedYear: '', affiliatedUniversity: '',
   about: '', description: '', rating: '', ranking: '',
@@ -33,6 +35,7 @@ export default function ManageColleges() {
   const [pagination, setPagination] = useState(null);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
@@ -42,7 +45,13 @@ export default function ManageColleges() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  // ---- NEW: bulk upload state ----
+  // ---- category commission prices ----
+  const [catPrices, setCatPrices] = useState({ 1: '', 2: '', 3: '', 4: '' });
+  const [catMsg, setCatMsg] = useState({ type: '', text: '' });
+  const [catSaving, setCatSaving] = useState(false);
+  const [catOpen, setCatOpen] = useState(true);
+
+  // ---- bulk upload state ----
   const [showBulk, setShowBulk] = useState(false);
   const [bulkFile, setBulkFile] = useState(null);
   const [bulkDuplicates, setBulkDuplicates] = useState('update'); // 'update' | 'skip'
@@ -54,12 +63,56 @@ export default function ManageColleges() {
   const [bulkImages, setBulkImages] = useState([]);
   const bulkImagesRef = useRef(null);
 
-  const load = (p = page, s = search) =>
-    api.get('/colleges', { params: { page: p, limit: 12, search: s } })
+  const load = (p = page, s = search, c = categoryFilter) =>
+    api.get('/colleges', { params: { page: p, limit: 12, search: s, category: c || undefined } })
       .then((res) => { setColleges(res.data.colleges); setPagination(res.data.pagination); });
 
-  useEffect(() => { load(page, search); }, [page]); // eslint-disable-line
-  useEffect(() => { setPage(1); load(1, search); }, [search]); // eslint-disable-line
+  useEffect(() => { load(page, search, categoryFilter); }, [page]); // eslint-disable-line
+  useEffect(() => { setPage(1); load(1, search, categoryFilter); }, [search, categoryFilter]); // eslint-disable-line
+
+  // load the four category prices once
+  useEffect(() => {
+    api.get('/admin/referral-network/settings')
+      .then((res) => {
+        const s = res.data.settings || {};
+        setCatPrices({
+          1: s.categoryCommission1 ?? 0, 2: s.categoryCommission2 ?? 0,
+          3: s.categoryCommission3 ?? 0, 4: s.categoryCommission4 ?? 0,
+        });
+      })
+      .catch(() => setCatMsg({ type: 'error', text: 'Could not load category prices.' }));
+  }, []);
+
+  const saveCatPrices = async (e) => {
+    e.preventDefault();
+    setCatMsg({ type: '', text: '' });
+    for (const n of CATEGORY_OPTIONS) {
+      const v = Number(catPrices[n]);
+      if (!Number.isFinite(v) || v < 0) {
+        setCatMsg({ type: 'error', text: `Category ${n} amount must be 0 or more.` });
+        return;
+      }
+    }
+    setCatSaving(true);
+    try {
+      const res = await api.put('/admin/referral-network/settings', {
+        categoryCommission1: Number(catPrices[1]),
+        categoryCommission2: Number(catPrices[2]),
+        categoryCommission3: Number(catPrices[3]),
+        categoryCommission4: Number(catPrices[4]),
+      });
+      const s = res.data.settings || {};
+      setCatPrices({
+        1: s.categoryCommission1 ?? 0, 2: s.categoryCommission2 ?? 0,
+        3: s.categoryCommission3 ?? 0, 4: s.categoryCommission4 ?? 0,
+      });
+      setCatMsg({ type: 'success', text: 'Category prices saved. They apply to admissions completed from now on.' });
+    } catch (err) {
+      setCatMsg({ type: 'error', text: err?.response?.data?.message || 'Could not save category prices.' });
+    } finally {
+      setCatSaving(false);
+    }
+  };
 
   const openNew = () => {
     setForm(emptyForm); setEditingId(null); setImageFile(null); setLogoFile(null); setGalleryFiles([]); setError('');
@@ -70,6 +123,7 @@ export default function ManageColleges() {
     setForm({
       name: c.name || '', code: c.code || '', location: c.location || '', state: c.state || '', type: c.type || 'Private',
       area: c.area || '',
+      category: c.category ? String(c.category) : '',
       courseTypes: Array.isArray(c.courseTypes) && c.courseTypes.length ? c.courseTypes : ['Full Time'],
       establishedYear: c.establishedYear || '', affiliatedUniversity: c.affiliatedUniversity || '',
       about: c.about || '', description: c.description || '', rating: c.rating || '', ranking: c.ranking || '',
@@ -127,6 +181,7 @@ export default function ManageColleges() {
       fd.append('state', form.state);
       fd.append('type', form.type);
       fd.append('area', form.area);
+      fd.append('category', form.category === '' ? '0' : form.category); // 0 = not set
       fd.append('courseTypes', form.courseTypes.join(', '));
       if (form.establishedYear) fd.append('establishedYear', form.establishedYear);
       fd.append('affiliatedUniversity', form.affiliatedUniversity);
@@ -165,7 +220,7 @@ export default function ManageColleges() {
       if (editingId) await api.put(`/admin/colleges/${editingId}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       else await api.post('/admin/colleges', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       setShowModal(false);
-      load(page, search);
+      load(page, search, categoryFilter);
     } catch (err) {
       setError(err?.response?.data?.message || 'Could not save this college. Please check the fields and try again.');
     } finally {
@@ -176,7 +231,7 @@ export default function ManageColleges() {
   const remove = async (id) => {
     if (!window.confirm('Delete this college? This cannot be undone.')) return;
     await api.delete(`/admin/colleges/${id}`);
-    load(page, search);
+    load(page, search, categoryFilter);
   };
 
   const set = (key) => (e) => {
@@ -184,7 +239,7 @@ export default function ManageColleges() {
     setForm((f) => ({ ...f, [key]: val }));
   };
 
-  /* ====================== NEW: BULK UPLOAD ====================== */
+  /* ====================== BULK UPLOAD ====================== */
   const openBulk = () => {
     setBulkFile(null); setBulkResult(null); setBulkError(''); setBulkDuplicates('update'); setBulkImages([]);
     if (bulkInputRef.current) bulkInputRef.current.value = '';
@@ -256,7 +311,7 @@ export default function ManageColleges() {
       if (bulkInputRef.current) bulkInputRef.current.value = '';
       if (bulkImagesRef.current) bulkImagesRef.current.value = '';
       setPage(1);
-      load(1, search);
+      load(1, search, categoryFilter);
     } catch (err) {
       setBulkError(err?.response?.data?.message || 'Upload failed. Please check the file and try again.');
     } finally {
@@ -280,17 +335,62 @@ export default function ManageColleges() {
         </div>
       </div>
 
-      <div className="mmc-admin-toolbar">
+      {/* ============ CATEGORY PRICES (editable any time) ============ */}
+      <div className="card" style={{ padding: 18, marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div>
+            <strong style={{ fontSize: 16 }}>Admission commission by college category (₹)</strong>
+            <p style={{ margin: '4px 0 0', fontSize: 13, color: '#5b6b82' }}>
+              When an admission is completed, the referrer earns the amount of that college&apos;s category. You can change these any time.
+            </p>
+          </div>
+          <button type="button" className="btn btn-outline" onClick={() => setCatOpen((o) => !o)}>
+            {catOpen ? 'Hide' : 'Edit prices'}
+          </button>
+        </div>
+
+        {catOpen && (
+          <form onSubmit={saveCatPrices} style={{ marginTop: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+              {CATEGORY_OPTIONS.map((n) => (
+                <div className="form-group" key={n} style={{ margin: 0 }}>
+                  <label>Category {n} (₹)</label>
+                  <input
+                    type="number" min="0" step="1"
+                    value={catPrices[n]}
+                    onChange={(e) => setCatPrices({ ...catPrices, [n]: e.target.value })}
+                  />
+                </div>
+              ))}
+            </div>
+            {catMsg.text && (
+              <p style={{ margin: '10px 0 0', fontSize: 14, color: catMsg.type === 'success' ? '#17753c' : '#c0392b' }}>{catMsg.text}</p>
+            )}
+            <div style={{ marginTop: 12 }}>
+              <button className="btn btn-primary" disabled={catSaving}>{catSaving ? 'Saving…' : 'Save category prices'}</button>
+            </div>
+            <p style={{ margin: '10px 0 0', fontSize: 12, color: '#5b6b82' }}>
+              Changes apply to admissions completed from now on. Commission already credited is not changed.
+            </p>
+          </form>
+        )}
+      </div>
+
+      <div className="mmc-admin-toolbar" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <input className="mmc-admin-search-input" placeholder="Search colleges..." value={search} onChange={(e) => setSearch(e.target.value)} />
+        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+          <option value="">All categories</option>
+          {CATEGORY_OPTIONS.map((n) => <option key={n} value={n}>Category {n}</option>)}
+        </select>
       </div>
 
       <div className="card">
-        {colleges.length === 0 ? <div className="empty-state">No colleges yet. Click "+ Add College" or use "Bulk Upload (Excel)" to create the first ones.</div> : (
+        {colleges.length === 0 ? <div className="empty-state">No colleges found. Click "+ Add College" or use "Bulk Upload (Excel)" to create the first ones.</div> : (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>College</th><th>Location</th><th>Area</th><th>Type</th><th>Programs</th><th>Rating</th>
+                  <th>College</th><th>Location</th><th>Area</th><th>Category</th><th>Type</th><th>Programs</th><th>Rating</th>
                   <th>Highest Package</th><th>Hostel</th><th>Top Pick</th><th>Actions</th>
                 </tr>
               </thead>
@@ -299,9 +399,9 @@ export default function ManageColleges() {
                   <tr key={c._id}>
                     <td className="mmc-mc-name-cell">
                       <img
-                        src={getImageUrl(c.logo) || getImageUrl(c.image) || '/images/logo.png'}
+                        src={getImageUrl(c.logo) || getImageUrl(c.image) || '/images/MapMyCareer 360 website.png'}
                         alt=""
-                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/logo.png'; }}
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/MapMyCareer 360 website.png'; }}
                       />
                       <div>
                         <strong>{c.name}</strong>
@@ -310,6 +410,11 @@ export default function ManageColleges() {
                     </td>
                     <td>{c.location || '-'}</td>
                     <td>{c.area || <em style={{ color: '#c56200' }}>Not set</em>}</td>
+                    <td>
+                      {c.category
+                        ? <>Category {c.category}<br /><small style={{ color: '#5b6b82' }}>₹{Number(catPrices[c.category] || 0).toLocaleString('en-IN')}</small></>
+                        : <em style={{ color: '#c56200' }}>Not set</em>}
+                    </td>
                     <td>{c.type}</td>
                     <td>{c.programs?.length ? `${c.programs.length} selected` : <em style={{ color: '#c56200' }}>None</em>}</td>
                     <td>{c.rating ? `★ ${c.rating}` : '-'}</td>
@@ -329,7 +434,7 @@ export default function ManageColleges() {
         <AdminPagination pagination={pagination} onPageChange={setPage} />
       </div>
 
-      {/* ================= NEW: BULK UPLOAD MODAL ================= */}
+      {/* ================= BULK UPLOAD MODAL ================= */}
       {showBulk && (
         <div className="mmc-admin-modal-backdrop" onClick={() => !bulkUploading && setShowBulk(false)}>
           <div className="mmc-admin-modal" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
@@ -340,6 +445,7 @@ export default function ManageColleges() {
               <p style={{ margin: '6px 0 10px', fontSize: 14, color: '#5b6b82' }}>
                 The Excel file already has every column header and two sample rows. Fill one college per row,
                 delete the sample rows, then save. Only <b>Name</b> and <b>Location</b> are mandatory.
+                The <b>Category</b> column takes 1, 2, 3 or 4.
               </p>
               <button type="button" className="btn btn-outline" onClick={downloadTemplate} disabled={bulkDownloading}>
                 {bulkDownloading ? 'Preparing…' : '⬇ Download Excel Template'}
@@ -357,7 +463,7 @@ export default function ManageColleges() {
                 <input ref={bulkImagesRef} type="file" accept="image/*" multiple onChange={onPickBulkImages} disabled={bulkUploading} />
                 <small style={{ color: '#5b6b82' }}>
                   {bulkImages.length ? `${bulkImages.length} image(s) selected.` : 'JPG, PNG, WEBP or GIF, max 5 MB each, up to 200.'}{' '}
-                  Type each file name in the Excel columns <b>LogoFile</b>, <b>ImageFile</b> or <b>GalleryFiles</b> (e.g. rvce-logo.png).
+                  Type each file name in the Excel columns <b>LogoFile</b>, <b>ImageFile</b> or <b>GalleryFiles</b> (e.g. rvce-MapMyCareer 360 website.png).
                 </small>
               </div>
               <div className="form-group">
@@ -416,6 +522,7 @@ export default function ManageColleges() {
         </div>
       )}
 
+      {/* ================= ADD / EDIT MODAL ================= */}
       {showModal && (
         <div className="mmc-admin-modal-backdrop" onClick={() => setShowModal(false)}>
           <div className="mmc-admin-modal mmc-mc-modal" onClick={(e) => e.stopPropagation()}>
@@ -433,6 +540,17 @@ export default function ManageColleges() {
                     <select value={form.area} onChange={set('area')}>
                       <option value="">Not set / outside Bangalore</option>
                       {AREA_OPTIONS.map((a) => <option key={a} value={a}>{a} Bangalore</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>College Category (admission commission)</label>
+                    <select value={form.category} onChange={set('category')}>
+                      <option value="">Not set</option>
+                      {CATEGORY_OPTIONS.map((n) => (
+                        <option key={n} value={n}>
+                          Category {n} — ₹{Number(catPrices[n] || 0).toLocaleString('en-IN')}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div className="form-group"><label>State</label><input value={form.state} onChange={set('state')} /></div>

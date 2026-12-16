@@ -717,3 +717,68 @@
   border-radius: 50%;
   display: block;
 }
+
+/* —— Gallery (admin-managed) —— */
+.mmc-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.mmc-gallery-item {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 4 / 3;
+  background: #eef3fb;
+}
+.mmc-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 300ms ease;
+}
+.mmc-gallery-item:hover img { transform: scale(1.05); }
+.mmc-gallery-item span {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 18px 12px 10px;
+  color: #fff;
+  font-weight: 600;
+  text-align: left;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+}
+.mmc-gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.82);
+}
+.mmc-gallery-lightbox figure { margin: 0; max-width: 960px; color: #fff; }
+.mmc-gallery-lightbox figure img { max-width: 100%; max-height: 80vh; border-radius: 10px; }
+.mmc-gallery-lightbox figcaption { margin-top: 10px; }
+.mmc-gallery-lightbox > button {
+  position: absolute; top: 16px; right: 22px;
+  font-size: 2rem; color: #fff; background: none; border: 0; cursor: pointer;
+}
+
+/* —— Team: bigger photos —— */
+.mmc-about-person-mark {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  margin: 10px auto 18px;
+  border-radius: 16px;
+  font-size: 2.4rem;
+}
+.mmc-about-person-mark img {
+  border-radius: 0;
+  object-position: center top;
+}

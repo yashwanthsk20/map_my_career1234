@@ -131,7 +131,7 @@ export default function PgcetPredictor() {
                 <input type="tel" name="phone" value={form.phone} onChange={handleChange} required minLength={8} />
               </div>
               <div className="form-group">
-                <label>Email (optional)</label>
+                <label>Email *</label>
                 <input type="email" name="email" value={form.email} onChange={handleChange} />
               </div>
             </div>

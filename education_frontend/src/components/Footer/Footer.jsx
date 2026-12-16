@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import OutlineIcon from '../icons/OutlineIcon.jsx';
-import './Footer.css';
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import OutlineIcon from "../icons/OutlineIcon.jsx";
+import "./Footer.css";
 
 export default function Footer() {
   const [logoLoaded, setLogoLoaded] = useState(false);
@@ -26,8 +26,10 @@ export default function Footer() {
           <address className="mmc-footer-address">
             <span className="mmc-footer-line">
               <OutlineIcon name="pin" size={16} />
-              <span>MapMyCareer 360, 38/11, 2nd Floor, 3rd Cross, G Block,
-Sahakarnagar, Bengaluru, Karnataka, INDIA 560 092</span>
+              <span>
+                MapMyCareer 360, 38/11, 2nd Floor, 3rd Cross, G Block,
+                Sahakarnagar, Bengaluru, Karnataka, INDIA 560 092
+              </span>
             </span>
             <a className="mmc-footer-line" href="tel:+919008804368">
               <OutlineIcon name="phone" size={16} />
@@ -37,32 +39,56 @@ Sahakarnagar, Bengaluru, Karnataka, INDIA 560 092</span>
               <OutlineIcon name="phone" size={16} />
               <span>+91 63660 18352</span>
             </a>
-            <a className="mmc-footer-line" href="mailto:info@mapmycareer360.com">
+            <a
+              className="mmc-footer-line"
+              href="mailto:queries.mmc360@gmail.com"
+            >
               <OutlineIcon name="mail" size={16} />
-              <span>info@mapmycareer360.com</span>
+              <span>queries.mmc360@gmail.com</span>
             </a>
           </address>
         </div>
 
         <div className="mmc-footer-col mmc-footer-col--brand">
-          <Link to="/" className="mmc-footer-brand" aria-label="MapMyCareer360 home">
+          <Link
+            to="/"
+            className="mmc-footer-brand"
+            aria-label="MapMyCareer360 home"
+          >
             <img
-              src="/images/logo.png"
+              src="/images/MapMyCareer 360 website.png"
               alt="MapMyCareer360"
-              className={`mmc-footer-logo ${logoLoaded ? 'is-loaded' : ''}`}
+              className={`mmc-footer-logo ${logoLoaded ? "is-loaded" : ""}`}
               onLoad={() => setLogoLoaded(true)}
-              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
           </Link>
           <p className="mmc-footer-tagline">Educate · Empower · Excel</p>
           <div className="mmc-footer-social" aria-label="Social media">
-            <a href="https://www.facebook.com/mapmycareer360/" target="_blank" rel="noreferrer" aria-label="Facebook">
+            <a
+              href="https://www.facebook.com/mapmycareer360/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Facebook"
+            >
               <OutlineIcon name="facebook" size={18} />
             </a>
-            <a href="https://www.instagram.com/mapmycareer360" target="_blank" rel="noreferrer" aria-label="Instagram">
+            <a
+              href="https://www.instagram.com/mapmycareer360"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+            >
               <OutlineIcon name="instagram" size={18} />
             </a>
-          <a href="https://wa.me/919008804368" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <a
+              href="https://wa.me/919008804368"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+            >
               <OutlineIcon name="whatsapp" size={18} />
             </a>
           </div>
@@ -71,7 +97,9 @@ Sahakarnagar, Bengaluru, Karnataka, INDIA 560 092</span>
 
       <div className="mmc-footer-bottom">
         <p>© {new Date().getFullYear()} MapMyCareer360. All rights reserved.</p>
-        <Link to="/admin/login" className="mmc-admin-link">Admin</Link>
+        <Link to="/admin/login" className="mmc-admin-link">
+          Admin
+        </Link>
       </div>
     </footer>
   );

@@ -1,14 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate, useLocation, Outlet } from 'react-router-dom';
-// import { useAdminAuth } from '../../context/AdminAuthContext.jsx';
 import { useAdminAuth } from '../../context/useAdminAuth';
 import './AdminLayout.css';
 
 const NAV_GROUPS = [
-  {
-    label: 'Overview',
-    items: [{ to: '/admin/dashboard', label: '📊 Dashboard' }],
-  },
+  { label: 'Overview', items: [{ to: '/admin/dashboard', label: '📊 Dashboard' }] },
   {
     label: 'People',
     items: [
@@ -38,15 +34,10 @@ const NAV_GROUPS = [
     items: [
       { to: '/admin/kcet-data', label: '📥 KCET Cutoff Data' },
       { to: '/admin/pgcet-data', label: '📥 PGCET Cutoff Data' },
+      { to: '/admin/predictor-leads', label: '🎯 Predictor Leads' },
     ],
   },
-  {
-    label: 'Kyc',
-    items: [
-      { to: '/admin/kyc', label: '📥 KYC' },
-     
-    ],
-  },
+  { label: 'KYC', items: [{ to: '/admin/kyc', label: '🪪 KYC Verification' }] },
   {
     label: 'Catalog',
     items: [
@@ -58,6 +49,8 @@ const NAV_GROUPS = [
     label: 'Website Content',
     items: [
       { to: '/admin/sliders', label: '🖼️ Slider / Banners' },
+      { to: '/admin/ticker', label: '📣 Ticker / News' },
+      { to: '/admin/gallery', label: '📷 Gallery' },
       { to: '/admin/pages', label: '📄 Pages & Content' },
     ],
   },
@@ -76,39 +69,23 @@ export default function AdminLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Close the mobile nav whenever the route changes.
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
+  useEffect(() => { setSidebarOpen(false); }, [location.pathname]);
 
-  // Prevent background scroll while the mobile nav is open.
   useEffect(() => {
     document.body.style.overflow = sidebarOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [sidebarOpen]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/admin/login');
-  };
+  const handleLogout = () => { logout(); navigate('/admin/login'); };
 
   return (
     <div className="mmc-admin-shell">
-      {sidebarOpen && (
-        <div className="mmc-admin-backdrop" onClick={() => setSidebarOpen(false)} />
-      )}
+      {sidebarOpen && <div className="mmc-admin-backdrop" onClick={() => setSidebarOpen(false)} />}
 
       <aside className={`mmc-admin-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
         <div className="mmc-admin-brand">
-          <img src="/images/logo.png" alt="MapMyCareer360" />
-          <button
-            type="button"
-            className="mmc-admin-sidebar-close"
-            aria-label="Close menu"
-            onClick={() => setSidebarOpen(false)}
-          >
-            ✕
-          </button>
+          <img src="/images/MapMyCareer 360 website.png" alt="MapMyCareer360" />
+          <button type="button" className="mmc-admin-sidebar-close" aria-label="Close menu" onClick={() => setSidebarOpen(false)}>✕</button>
         </div>
         <nav className="mmc-admin-nav">
           {NAV_GROUPS.map((group) => (
@@ -127,15 +104,8 @@ export default function AdminLayout() {
       <div className="mmc-admin-main">
         <header className="mmc-admin-topbar">
           <div className="mmc-admin-topbar-left">
-            <button
-              type="button"
-              className="mmc-admin-menu-btn"
-              aria-label="Open menu"
-              onClick={() => setSidebarOpen(true)}
-            >
-              <span />
-              <span />
-              <span />
+            <button type="button" className="mmc-admin-menu-btn" aria-label="Open menu" onClick={() => setSidebarOpen(true)}>
+              <span /><span /><span />
             </button>
             <span className="mmc-admin-welcome">Welcome, {admin?.name || 'Admin'}</span>
           </div>

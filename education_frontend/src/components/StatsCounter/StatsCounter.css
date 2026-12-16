@@ -73,3 +73,5 @@
     mask-image: none;
   }
 }
+a.mmc-logo-item { text-decoration: none; }
+.mmc-logo-item { white-space: nowrap; }

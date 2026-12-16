@@ -21,6 +21,12 @@ const ALLOW_DEV_SKIP_PAYMENT = import.meta.env.VITE_ALLOW_DEV_SKIP_PAYMENT === '
 // How long the "selected" tick is shown before auto-advancing (ms)
 const ADVANCE_DELAY = 350;
 
+// Converts any YouTube link (watch / youtu.be / shorts / embed) into an embeddable URL
+function toEmbedUrl(url) {
+  const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}` : '';
+}
+
 // Used only if the education-levels API cannot be reached at all.
 const FALLBACK_LEVELS = [
   { key: '10th', label: '10th Standard (SSLC)', subtitle: 'Find the best stream or diploma after 10th' },
@@ -67,6 +73,7 @@ export default function CareerAssessment() {
   const [educationLevels, setEducationLevels] = useState([]);
   const [educationLevel, setEducationLevel] = useState('');
   const [access, setAccess] = useState({ freeAccess: false, assessmentFee: 199 });
+  const [intro, setIntro] = useState({ videoUrl: '', videoTitle: '' });
   const [paymentId, setPaymentId] = useState(null);
   const [isFree, setIsFree] = useState(false);
 
@@ -85,10 +92,26 @@ export default function CareerAssessment() {
   const timerRef = useRef(null);
   const finalAnswersRef = useRef(null); // kept so a failed submit can be retried
 
+  // Public price - works before login, so the fee is always the one set in admin
+  useEffect(() => {
+    api.get('/tool-prices')
+      .then((res) => {
+        const fee = res.data.prices?.assessment;
+        if (fee) setAccess((a) => ({ ...a, assessmentFee: fee }));
+      })
+      .catch(() => {});
+  }, []);
+
+  // Logged-in: free-access flag (+ fee) for this student
   useEffect(() => {
     if (!student) return;
     api.get('/assessment/access').then((res) => setAccess(res.data)).catch(() => {});
   }, [student]);
+
+  // Admin-set intro video
+  useEffect(() => {
+    api.get('/assessment/settings').then((res) => setIntro(res.data)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     api.get('/career-values').then((res) => setCareerValueOptions(res.data.values || [])).catch(() => {});
@@ -115,6 +138,8 @@ export default function CareerAssessment() {
     () => educationLevels.find((l) => l.key === educationLevel)?.label || '',
     [educationLevels, educationLevel]
   );
+
+  const embedUrl = toEmbedUrl(intro.videoUrl);
 
   const loadQuestionsAndGo = async () => {
     setLoading(true); setError('');
@@ -326,6 +351,19 @@ export default function CareerAssessment() {
             <div className="mmc-ca-start-card">
               <span className="mono">Take the first step</span>
               <h2>Before You Begin</h2>
+
+              {embedUrl && (
+                <div style={{ position: 'relative', paddingTop: '56.25%', margin: '12px 0 18px', borderRadius: 12, overflow: 'hidden' }}>
+                  <iframe
+                    src={embedUrl}
+                    title={intro.videoTitle || 'Career assessment guide'}
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              )}
+
               <ul className="mmc-ca-dash-list">
                 <li>Takes about 5 minutes - tap an answer and it moves straight to the next question.</li>
                 <li>{access.freeAccess ? 'You have free access via your active subscription.' : `One-time fee of ₹${access.assessmentFee} applies (free for subscribers).`}</li>
