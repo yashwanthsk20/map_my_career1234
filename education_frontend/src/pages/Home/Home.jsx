@@ -36,7 +36,7 @@ export default function Home() {
       <WhatWeOffer />
       <CollegeSpotlight />
       <StatsBanner />
-      <StudentReviews />
+      {/* <StudentReviews /> */}
       <GoogleReviews />
 
       <section className="mmc-cta-band">
