@@ -5,7 +5,7 @@ import { useAuth } from '../../context/useAuth.js';
 import CareerReportCard from '../../components/CareerReportCard/CareerReportCard.jsx';
 import EducationPathSection from '../../components/EducationPathSection/EducationPathSection.jsx';
 import './CareerAssessment.css';
-import { loadRazorpayScript } from '../../utils/razorpay.js';
+import { loadRazorpayScript, openRazorpay } from '../../utils/razorpay.js';
 
 const SECTION_META = {
   interest: { label: 'Interests', color: 'blue' },
@@ -207,7 +207,7 @@ export default function CareerAssessment() {
         prefill: { name: student?.fullName, email: student?.email, contact: student?.phone },
         theme: { color: '#f57c00' },
       };
-      new window.Razorpay(options).open();
+      openRazorpay(options, setError);
     } catch {
       setError('Could not start assessment. Please try again.');
       setLoading(false);

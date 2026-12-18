@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/api.js';
-import { loadRazorpayScript } from '../../utils/razorpay.js';
+import { loadRazorpayScript, openRazorpay } from '../../utils/razorpay.js';
 import { useAuth } from '../../context/useAuth.js';
 import './PredictorPaywall.css';
 
@@ -92,7 +92,7 @@ export default function PredictorPaywall({ predictorName, oneTimeFee, formData, 
         theme: { color: '#0174cc' },
       };
 
-      new window.Razorpay(options).open();
+      openRazorpay(options, setError);
     } catch (err) {
       setError(err.response?.data?.message || 'Subscription failed. Please try again.');
       setProcessing(false);
@@ -145,7 +145,7 @@ export default function PredictorPaywall({ predictorName, oneTimeFee, formData, 
         theme: { color: '#0174cc' },
       };
 
-      new window.Razorpay(options).open();
+      openRazorpay(options, setError);
     } catch (err) {
       setError(err.response?.data?.message || 'Payment failed. Please try again.');
       setOneTimeProcessing(false);
@@ -186,7 +186,10 @@ export default function PredictorPaywall({ predictorName, oneTimeFee, formData, 
                 <label key={p._id} className={`mmc-paywall-plan ${selectedPlan === p._id ? 'selected' : ''}`}>
                   <input type="radio" name="plan" checked={selectedPlan === p._id} onChange={() => setSelectedPlan(p._id)} />
                   <span className="mmc-paywall-plan-name">{p.name}</span>
-                  <span className="mmc-paywall-plan-price">₹{p.price}</span>
+                  <span className="mmc-paywall-plan-price">
+                    {Number(p.mrp) > Number(p.price) && <s className="mmc-paywall-plan-mrp">₹{p.mrp}</s>}
+                    ₹{p.price}
+                  </span>
                   <span className="mmc-paywall-plan-duration">{p.durationInDays} days</span>
                 </label>
               ))}

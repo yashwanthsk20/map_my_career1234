@@ -23,7 +23,7 @@
  * ============================================================================
  */
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 
 process.on("uncaughtException", (e) => console.error("[uncaughtException]", e));
 process.on("unhandledRejection", (e) =>
@@ -193,14 +193,38 @@ function runKycUpload(req, res, next) {
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 
+// trim: a stray space or newline pasted into .env causes "Authentication failed"
+for (const k of ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET"]) {
+  if (process.env[k]) process.env[k] = process.env[k].trim();
+}
 let razorpay = null;
 if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
   razorpay = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,
     key_secret: process.env.RAZORPAY_KEY_SECRET,
   });
+  console.log(
+    `[Razorpay] ${process.env.RAZORPAY_KEY_ID.startsWith("rzp_live_") ? "LIVE" : "TEST"} mode`,
+  );
+  razorpay.orders
+    .all({ count: 1 })
+    .then(() => console.log("[Razorpay] keys verified OK"))
+    .catch((e) =>
+      console.error("[Razorpay] KEY CHECK FAILED:", e.error?.description || e.message),
+    );
 } else {
   console.warn("[Razorpay] keys missing - payments disabled");
+}
+
+// Sends a clear error instead of a bare 500
+function rzpFail(res, tag, err) {
+  const raw = err?.error?.description || err?.message || "Payment gateway error";
+  console.error(`[Razorpay ${tag}]`, err?.statusCode || "", JSON.stringify(err?.error || {}), err?.message);
+  let message = raw;
+  if (!razorpay) message = "Payment gateway is not configured on the server.";
+  else if (err?.statusCode === 401 || /authentication failed/i.test(raw))
+    message = "Payment gateway authentication failed. Please contact support.";
+  res.status(err?.statusCode && err.statusCode < 500 ? 400 : 500).json({ success: false, message });
 }
 
 /* ============================================================================
@@ -341,6 +365,7 @@ const subscriptionPlanSchema = new Schema(
     name: { type: String, required: true }, // Monthly / Quarterly / Yearly
     durationInDays: { type: Number, required: true },
     price: { type: Number, required: true },
+    mrp: { type: Number, default: 0, min: 0 }, // MRP shown struck-out. 0 = no strike-out
     features: [{ type: String }],
     isActive: { type: Boolean, default: true },
   },
@@ -4071,7 +4096,7 @@ app.post(
 
       // ---- Normal paid flow ----
       const rzpOrder = await razorpay.orders.create({
-        amount: finalPrice * 100, // paise
+        amount: Math.round(finalPrice * 100), // paise
         currency: "INR",
         receipt: makeInvoiceNumber(),
       });
@@ -4110,16 +4135,8 @@ app.post(
           });
         }
       }
-    } catch (err) {
-      console.error(
-        "[Razorpay order.create failed - subscriptions/purchase]",
-        err.error || err,
-      );
-      res.status(500).json({
-        success: false,
-        message:
-          err.error?.description || err.message || "Payment gateway error",
-      });
+     } catch (err) {
+      rzpFail(res, "subscriptions/purchase", err);
     }
   },
 );
@@ -4193,33 +4210,75 @@ app.post("/api/payments/verify", async (req, res) => {
         .json({ success: false, message: "Payment verification failed" });
     }
 
-    // Idempotent: a repeated call must not create a second subscription
-    if (payment.status === "success")
-      return res.json({ success: true, payment });
+    const result = await fulfillPayment(payment._id, razorpay_payment_id);
+    res.json({ success: true, ...result });
+  } catch (err) {
+    console.error("[payments/verify]", err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
-    payment.status = "success";
-    payment.gatewayPaymentId = razorpay_payment_id;
-    await payment.save();
+// Marks a payment successful and grants access exactly once, even when the
+// browser callback and the webhook arrive at the same moment.
+async function fulfillPayment(id, gatewayPaymentId) {
+  const payment = await Payment.findOneAndUpdate(
+    { _id: id, status: { $ne: "success" } },
+    { status: "success", gatewayPaymentId },
+    { new: true },
+  );
+  if (!payment) return { payment: await Payment.findById(id) };
 
-    if (payment.promo) {
-      const ok = await redeemPromo(payment.promo, payment.student, payment._id);
-      if (!ok)
-        console.warn(
-          "[Promo] limit reached during checkout race for payment",
-          String(payment._id),
-        );
-      // customer already paid, so the subscription is still activated
-    }
-
+  let subscription;
+  try {
     if (payment.purpose === "subscription" && payment.plan) {
       const plan = await SubscriptionPlan.findById(payment.plan);
-      const sub = await activateSubscription(payment, plan);
-      return res.json({ success: true, payment, subscription: sub });
+      subscription = await activateSubscription(payment, plan);
     }
-
-    res.json({ success: true, payment });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    // let the next verify/webhook attempt retry the activation
+    await Payment.updateOne({ _id: id }, { status: "created" });
+    throw err;
+  }
+
+  if (payment.promo) {
+    const ok = await redeemPromo(payment.promo, payment.student, payment._id);
+    if (!ok)
+      console.warn("[Promo] limit reached during checkout for payment", String(id));
+  }
+  return { payment, subscription };
+}
+
+// Server-to-server confirmation: activates access even if the phone's browser
+// reloads or closes while the customer is inside a UPI app.
+app.post("/api/webhooks/razorpay", async (req, res) => {
+  try {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!secret || !req.rawBody) return res.status(400).json({ success: false });
+    const expected = crypto.createHmac("sha256", secret).update(req.rawBody).digest("hex");
+    if (req.headers["x-razorpay-signature"] !== expected)
+      return res.status(400).json({ success: false, message: "Bad signature" });
+
+    const entity = req.body.payload?.payment?.entity;
+    if (["payment.captured", "order.paid"].includes(req.body.event) && entity?.order_id) {
+      const payment = await Payment.findOne({ gatewayOrderId: entity.order_id });
+      if (payment) await fulfillPayment(payment._id, entity.id);
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.error("[Razorpay webhook]", err);
+    res.status(500).json({ success: false }); // Razorpay retries
+  }
+});
+
+// Tells the admin which mode is loaded and whether Razorpay accepts the keys
+app.get("/api/admin/razorpay-check", adminOnly, async (req, res) => {
+  if (!razorpay) return res.json({ success: false, message: "Keys missing in .env" });
+  const mode = process.env.RAZORPAY_KEY_ID.startsWith("rzp_live_") ? "LIVE" : "TEST";
+  try {
+    await razorpay.orders.all({ count: 1 });
+    res.json({ success: true, mode });
+  } catch (err) {
+    res.json({ success: false, mode, message: err.error?.description || err.message });
   }
 });
 
@@ -4652,12 +4711,12 @@ app.post("/api/assessment/pay", authRequired, async (req, res) => {
   let assessmentFee = 199;
   try {
     assessmentFee = (await getToolPrices()).assessment;
-  } catch (e) {
+    } catch (e) {
     /* fall back to default */
   }
   try {
     const rzpOrder = await razorpay.orders.create({
-      amount: assessmentFee * 100,
+      amount: Math.round(assessmentFee * 100),
       currency: "INR",
       receipt: makeInvoiceNumber(),
     });
@@ -4678,13 +4737,8 @@ app.post("/api/assessment/pay", authRequired, async (req, res) => {
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,
     });
-  } catch (err) {
-    // Razorpay SDK errors are nested - log the real cause, not just err.message
-    console.error("[Razorpay order.create failed]", err.error || err);
-    res.status(500).json({
-      success: false,
-      message: err.error?.description || err.message || "Payment gateway error",
-    });
+   } catch (err) {
+    rzpFail(res, "assessment/pay", err);
   }
 });
 
@@ -5225,7 +5279,7 @@ app.post("/api/predictors/pay", async (req, res) => {
     predictorFee = (await getToolPrices())[
       req.body && req.body.examType === "pgcet" ? "pgcet" : "kcet"
     ];
-  } catch (e) {
+    } catch (e) {
     /* fall back to default */
   }
   try {
@@ -5241,7 +5295,7 @@ app.post("/api/predictors/pay", async (req, res) => {
     }
 
     const rzpOrder = await razorpay.orders.create({
-      amount: predictorFee * 100,
+      amount: Math.round(predictorFee * 100),
       currency: "INR",
       receipt: makeInvoiceNumber(),
     });
@@ -5264,16 +5318,8 @@ app.post("/api/predictors/pay", async (req, res) => {
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,
     });
-  } catch (err) {
-    // Razorpay SDK errors are nested - log the real cause, not just err.message
-    console.error(
-      "[Razorpay order.create failed - predictors/pay]",
-      err.error || err,
-    );
-    res.status(500).json({
-      success: false,
-      message: err.error?.description || err.message || "Payment gateway error",
-    });
+   } catch (err) {
+    rzpFail(res, "predictors/pay", err);
   }
 });
 
@@ -5705,19 +5751,50 @@ app.get("/api/admin/subscription-plans", adminOnly, async (req, res) => {
   const plans = await SubscriptionPlan.find();
   res.json({ success: true, plans });
 });
+// Validates MRP vs offer price and keeps only the fields we allow.
+function planPayload(body) {
+  const price = Number(body.price);
+  const mrp = body.mrp === "" || body.mrp == null ? 0 : Number(body.mrp);
+  if (!Number.isFinite(price) || price < 1)
+    return { error: "Offer price must be at least Rs 1" };
+  if (!Number.isFinite(mrp) || mrp < 0)
+    return { error: "MRP must be a valid amount" };
+  if (mrp > 0 && mrp < price)
+    return { error: "MRP cannot be lower than the offer price" };
+  const data = {
+    name: body.name,
+    durationInDays: Number(body.durationInDays),
+    price,
+    mrp,
+    features: Array.isArray(body.features) ? body.features : [],
+  };
+  if (body.isActive !== undefined) data.isActive = body.isActive !== false;
+  return { data };
+}
+
 app.post("/api/admin/subscription-plans", adminOnly, async (req, res) => {
-  const plan = await SubscriptionPlan.create(req.body);
-  cacheInvalidate("subscription-plans");
-  res.status(201).json({ success: true, plan });
+  try {
+    const { data, error } = planPayload(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+    const plan = await SubscriptionPlan.create(data);
+    cacheInvalidate("subscription-plans");
+    res.status(201).json({ success: true, plan });
+  } catch (err) {
+    res.status(400).json({ success: false, message: err.message });
+  }
 });
 app.put("/api/admin/subscription-plans/:id", adminOnly, async (req, res) => {
-  const plan = await SubscriptionPlan.findByIdAndUpdate(
-    req.params.id,
-    req.body,
-    { new: true },
-  );
-  cacheInvalidate("subscription-plans");
-  res.json({ success: true, plan });
+  try {
+    const { data, error } = planPayload(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+    const plan = await SubscriptionPlan.findByIdAndUpdate(req.params.id, data, {
+      new: true,
+    });
+    cacheInvalidate("subscription-plans");
+    res.json({ success: true, plan });
+  } catch (err) {
+    res.status(400).json({ success: false, message: err.message });
+  }
 });
 app.delete("/api/admin/subscription-plans/:id", adminOnly, async (req, res) => {
   await SubscriptionPlan.findByIdAndDelete(req.params.id);
@@ -9065,9 +9142,10 @@ app.post('/api/webhooks/razorpayx', async (req, res) => {
  *  GOOGLE_PLACE_ID (if you have it) or automatically by name using
  *  GOOGLE_PLACE_QUERY (default "Mapmycareer360").
  *  If anything is missing / fails, the website falls back to sample reviews.
- *  Cached for 12 hours to keep Google billing near zero.
+ *  Cached for 1 hour by default (GOOGLE_REVIEWS_TTL_MINUTES to change).
  * ==========================================================================*/
-const GOOGLE_REVIEWS_TTL_MS = 12 * 60 * 60 * 1000;
+const GOOGLE_REVIEWS_TTL_MS =
+  (Number(process.env.GOOGLE_REVIEWS_TTL_MINUTES) || 60) * 60 * 1000; // default: refresh from Google every hour
 let googleReviewsCache = { at: 0, data: null };
 let resolvedPlaceId = "";
 

@@ -8,3 +8,13 @@ export function loadRazorpayScript() {
     document.body.appendChild(script);
   });
 }
+
+// Opens checkout and reports the real reason when a payment fails
+export function openRazorpay(options, onFail) {
+  const rzp = new window.Razorpay(options);
+  rzp.on('payment.failed', ({ error }) => {
+    console.error('[Razorpay payment.failed]', error);
+    onFail?.(`Payment failed: ${error?.description || error?.reason || 'please try again'}`);
+  });
+  rzp.open();
+}

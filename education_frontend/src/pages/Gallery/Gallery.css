@@ -1,0 +1,220 @@
+/* ===== Gallery: shared by About preview, /gallery and /gallery/:id ===== */
+
+/* —— About preview header —— */
+.mmc-gal-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 28px;
+}
+.mmc-gal-head h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--mmc-blue);
+}
+.mmc-gal-sub {
+  margin: 0;
+  color: var(--mmc-muted);
+  max-width: 46ch;
+  line-height: 1.6;
+}
+.mmc-gal-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--mmc-blue);
+  border-radius: 999px;
+  color: var(--mmc-blue);
+  font-size: 0.86rem;
+  font-weight: 700;
+  background: #fff;
+  transition: background 200ms ease, color 200ms ease;
+}
+.mmc-gal-more:hover {
+  background: var(--mmc-blue);
+  color: #fff;
+}
+.mmc-gal-count {
+  margin: 20px 0 0;
+  text-align: center;
+  color: var(--mmc-muted);
+  font-size: 0.84rem;
+}
+
+/* —— Grid + cards —— */
+.mmc-gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 22px;
+}
+.mmc-gal-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mmc-gal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.mmc-gal-thumb {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #eef3fb;
+}
+.mmc-gal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 350ms ease;
+}
+.mmc-gal-card:hover .mmc-gal-thumb img,
+.mmc-gal-card:focus-visible .mmc-gal-thumb img {
+  transform: scale(1.04);
+}
+.mmc-gal-card:focus-visible {
+  outline: 2px solid var(--mmc-orange);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.mmc-gal-name {
+  color: var(--mmc-dark);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* —— Full gallery page —— */
+.mmc-gal-page {
+  padding: 40px 0 72px;
+  background: #fff;
+  min-height: 60vh;
+}
+.mmc-gal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 9px 18px;
+  border: 1px solid var(--mmc-blue);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mmc-blue);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease;
+}
+.mmc-gal-back:hover,
+.mmc-gal-back:focus-visible {
+  background: var(--mmc-blue);
+  color: #fff;
+}
+.mmc-gal-back-icon {
+  transform: rotate(180deg);
+}
+.mmc-gal-page-head {
+  margin: 0 0 32px;
+  max-width: 40rem;
+}
+.mmc-gal-page-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+  letter-spacing: -0.035em;
+  color: var(--mmc-blue);
+}
+.mmc-gal-page-head p {
+  margin: 0;
+  color: var(--mmc-muted);
+  line-height: 1.6;
+}
+.mmc-gal-empty {
+  color: var(--mmc-muted);
+  padding: 24px 0;
+}
+
+/* —— Single photo page —— */
+.mmc-gal-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 40px;
+  align-items: start;
+}
+.mmc-gal-photo-frame {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #eef3fb;
+  box-shadow: var(--mmc-shadow, 0 12px 32px rgba(0, 0, 0, 0.08));
+}
+.mmc-gal-photo-frame img {
+  width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+.mmc-gal-photo-info {
+  padding-top: 8px;
+}
+.mmc-gal-photo-count {
+  margin: 0 0 10px;
+  color: var(--mmc-orange);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.mmc-gal-photo-info h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--mmc-dark);
+}
+.mmc-gal-photo-caption {
+  margin: 0 0 24px;
+  color: var(--mmc-muted);
+  line-height: 1.7;
+  max-width: 46ch;
+}
+.mmc-gal-photo-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.mmc-gal-navbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--mmc-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mmc-dark);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+a.mmc-gal-navbtn:hover {
+  border-color: var(--mmc-blue);
+  color: var(--mmc-blue);
+}
+.mmc-gal-navbtn.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 980px) {
+  .mmc-gal-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mmc-gal-photo { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 520px) {
+  .mmc-gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .mmc-gal-head { align-items: flex-start; }
+}

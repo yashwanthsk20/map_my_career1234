@@ -10,6 +10,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/admin/students', label: '🎓 Students' },
       { to: '/admin/subscriptions', label: '💳 Subscriptions' },
+      { to: '/admin/promo-codes', label: '🏷️ Promo Codes' },
     ],
   },
   {

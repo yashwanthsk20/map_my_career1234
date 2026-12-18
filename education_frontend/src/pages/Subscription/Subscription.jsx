@@ -4,13 +4,16 @@ import api from '../../api/api.js';
 import { useAuth } from '../../context/useAuth.js';
 import ScrollCard from '../../motion/ScrollCard.jsx';
 import './Subscription.css';
-import { loadRazorpayScript } from '../../utils/razorpay.js';
+import { loadRazorpayScript, openRazorpay } from '../../utils/razorpay.js';
 
 const FALLBACK_PLANS = [
-  { _id: 'monthly', name: 'Monthly', price: 1, durationInDays: 30, features: ['Career Assessment access', 'KCET Predictor', 'PGCET Predictor'] },
+  { _id: 'monthly', name: 'Monthly', price: 1, mrp: 0, durationInDays: 30, features: ['Career Assessment access', 'KCET Predictor', 'PGCET Predictor'] },
   { _id: 'quarterly', name: 'Quarterly', price: 1, durationInDays: 90, features: ['Career Assessment access', 'KCET Predictor', 'PGCET Predictor', 'Priority support'] },
   { _id: 'yearly', name: 'Yearly', price: 1, durationInDays: 365, features: ['Career Assessment access', 'KCET Predictor', 'PGCET Predictor', 'Priority support', '1-on-1 counselling session'] },
 ];
+
+// MRP (struck-out price) only counts when admin set it higher than the offer price.
+const mrpOf = (plan) => (Number(plan.mrp) > Number(plan.price) ? Number(plan.mrp) : 0);
 
 function periodLabel(days) {
   if (days >= 360) return '/Year';
@@ -188,7 +191,7 @@ export default function Subscription() {
         theme: { color: '#0174cc' },
       };
 
-      new window.Razorpay(options).open();
+      openRazorpay(options, setMessage);
     } catch (err) {
       setMessage(err.response?.data?.message || 'Purchase failed. Please try again.');
       setProcessingId(null);
@@ -240,6 +243,11 @@ export default function Subscription() {
             const features = [...(plan.features || []), 'Full access via your Student Dashboard'];
          const finalPrice = applyPromo(plan, promo);
             const hasDiscount = promo && finalPrice < plan.price;
+            const mrp = mrpOf(plan);
+            // price we compare against: MRP if admin set one, else the plan's offer price
+            const basePrice = mrp || plan.price;
+            const struck = mrp || (hasDiscount ? plan.price : 0);
+            const offPct = basePrice > finalPrice ? Math.round(((basePrice - finalPrice) / basePrice) * 100) : 0;
 
             return (
               <ScrollCard
@@ -255,13 +263,17 @@ export default function Subscription() {
                 </span>
 
                 <div className="mmc-price-amount">
-                  {hasDiscount && <s className="mmc-price-old">₹{plan.price}</s>}
+                  {struck > 0 && <s className="mmc-price-old">MRP ₹{struck}</s>}
                   ₹{finalPrice} <small>INR {periodLabel(plan.durationInDays)}</small>
                 </div>
 
+                {offPct > 0 && (
+                  <span className="mmc-price-off">{offPct}% OFF · You save ₹{Math.round((basePrice - finalPrice) * 100) / 100}</span>
+                )}
+
                 {hasDiscount && (
                   <span className="mmc-price-saving">
-                    {promo.code} applied · You save ₹{Math.round((plan.price - finalPrice) * 100) / 100}
+                    Promo {promo.code} applied · extra ₹{Math.round((plan.price - finalPrice) * 100) / 100} off
                   </span>
                 )}
 

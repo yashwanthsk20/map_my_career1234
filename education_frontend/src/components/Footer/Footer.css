@@ -8,7 +8,7 @@
 
 .mmc-footer-grid {
   display: grid;
-  grid-template-columns: 1fr 1.2fr minmax(200px, 0.9fr);
+  grid-template-columns: 0.8fr 1.1fr minmax(280px, 1.1fr);
   gap: 28px 40px;
   align-items: start;
   padding-bottom: 28px;
@@ -70,7 +70,7 @@ a.mmc-footer-line:hover {
   color: #fff;
 }
 
-/* Brand / logo — right aligned, more visible */
+/* Brand / logo — right aligned, larger horizontal logo */
 .mmc-footer-col--brand {
   display: flex;
   flex-direction: column;
@@ -83,8 +83,8 @@ a.mmc-footer-line:hover {
 .mmc-footer-brand {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  padding: 10px 14px;
+  justify-content: center;
+  padding: 14px 22px;
   background: #fff;
   border-radius: 14px;
   box-shadow:
@@ -98,9 +98,9 @@ a.mmc-footer-line:hover {
 }
 
 .mmc-footer-logo {
-  height: 64px;
+  height: 96px;
   width: auto;
-  max-width: 220px;
+  max-width: 100%;
   object-fit: contain;
   background: transparent;
   opacity: 0;
@@ -186,10 +186,6 @@ a.mmc-footer-line:hover {
     order: -1;
   }
 
-  .mmc-footer-brand {
-    justify-content: center;
-  }
-
   .mmc-footer-social {
     justify-content: center;
   }
@@ -222,9 +218,12 @@ a.mmc-footer-line:hover {
     text-align: left;
   }
 
+  .mmc-footer-brand {
+    padding: 12px 16px;
+  }
+
   .mmc-footer-logo {
-    height: 56px;
-    max-width: 180px;
+    height: 72px;
   }
 
   .mmc-footer-bottom {

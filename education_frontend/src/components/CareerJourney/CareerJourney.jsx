@@ -44,7 +44,7 @@ const STEPS = [
     title: 'Professional Success',
     tone: 'blue',
     titleKind: 'pill',
-    side: 'visual',
+    side: 'copy',
     image: '/images/journey-professional.png',
     to: '/college-admission-enquiry',
     alt: 'A confident graduate walking toward a dream career',

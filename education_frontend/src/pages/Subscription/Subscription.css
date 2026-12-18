@@ -323,3 +323,24 @@
     flex-direction: column;
   }
 }
+
+/* MRP / offer price */
+.mmc-price-old { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+.mmc-price-off {
+  display: inline-block;
+  align-self: flex-start;
+  margin: -2px 0 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff3e0;
+  color: #e65100;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.mmc-price-card--featured .mmc-price-off {
+  background: rgba(249, 115, 22, 0.2);
+  color: #ffb066;
+}

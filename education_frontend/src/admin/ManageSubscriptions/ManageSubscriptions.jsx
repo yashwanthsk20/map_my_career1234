@@ -3,7 +3,11 @@ import api from '../../api/api.js';
 import AdminPagination from '../AdminPagination.jsx';
 import '../AdminCommon.css';
 
-const emptyPlan = { name: '', durationInDays: 30, price: 0, features: '' };
+const emptyPlan = { name: '', durationInDays: 30, mrp: '', price: '', features: '' };
+const offPercent = (mrp, price) => {
+  const m = Number(mrp), p = Number(price);
+  return m > 0 && p > 0 && m > p ? Math.round(((m - p) / m) * 100) : 0;
+};
 
 const TOOL_PRICE_FIELDS = [
   { key: 'assessment', label: 'Career Assessment', hint: 'One-time fee for a single Career Assessment attempt' },
@@ -23,6 +27,7 @@ export default function ManageSubscriptions() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(emptyPlan);
   const [editingId, setEditingId] = useState(null);
+  const [planMsg, setPlanMsg] = useState('');
 
   // subscription edit
   const [subEdit, setSubEdit] = useState(null);
@@ -44,16 +49,25 @@ export default function ManageSubscriptions() {
   useEffect(() => { loadPlans(); loadToolPrices(); }, []);
   useEffect(() => { if (tab === 'subscriptions') loadSubs(page); }, [tab, page]); // eslint-disable-line
 
-  const openNew = () => { setForm(emptyPlan); setEditingId(null); setShowModal(true); };
-  const openEdit = (plan) => { setForm({ ...plan, features: (plan.features || []).join(', ') }); setEditingId(plan._id); setShowModal(true); };
+  const openNew = () => { setPlanMsg(''); setForm(emptyPlan); setEditingId(null); setShowModal(true); };
+  const openEdit = (plan) => { setPlanMsg(''); setForm({ ...plan, mrp: plan.mrp || '', features: (plan.features || []).join(', ') }); setEditingId(plan._id); setShowModal(true); };
 
   const savePlan = async (e) => {
     e.preventDefault();
-    const payload = { ...form, features: form.features.split(',').map((f) => f.trim()).filter(Boolean) };
-    if (editingId) await api.put(`/admin/subscription-plans/${editingId}`, payload);
-    else await api.post('/admin/subscription-plans', payload);
-    setShowModal(false);
-    loadPlans();
+    setPlanMsg('');
+    const price = Number(form.price);
+    const mrp = form.mrp === '' ? 0 : Number(form.mrp);
+    if (!(price >= 1)) { setPlanMsg('Offer price must be at least ₹1.'); return; }
+    if (mrp > 0 && mrp < price) { setPlanMsg('MRP must be higher than the offer price (or leave it empty).'); return; }
+    const payload = { ...form, price, mrp, features: form.features.split(',').map((f) => f.trim()).filter(Boolean) };
+    try {
+      if (editingId) await api.put(`/admin/subscription-plans/${editingId}`, payload);
+      else await api.post('/admin/subscription-plans', payload);
+      setShowModal(false);
+      loadPlans();
+    } catch (err) {
+      setPlanMsg(err?.response?.data?.message || 'Could not save the plan.');
+    }
   };
 
   const deletePlan = async (id) => {
@@ -134,12 +148,14 @@ export default function ManageSubscriptions() {
         <div className="card">
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Plan</th><th>Price</th><th>Duration</th><th>Features</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Plan</th><th>MRP</th><th>Offer Price</th><th>Discount</th><th>Duration</th><th>Features</th><th>Actions</th></tr></thead>
               <tbody>
                 {plans.map((p) => (
                   <tr key={p._id}>
                     <td>{p.name}</td>
-                    <td>₹{p.price}</td>
+                    <td>{Number(p.mrp) > Number(p.price) ? <s style={{ color: '#6b7a90' }}>₹{p.mrp}</s> : '—'}</td>
+                    <td><strong>₹{p.price}</strong></td>
+                    <td>{offPercent(p.mrp, p.price) ? <span className="badge badge-safe">{offPercent(p.mrp, p.price)}% OFF</span> : '—'}</td>
                     <td>{p.durationInDays} days</td>
                     <td>{(p.features || []).join(', ')}</td>
                     <td className="mmc-admin-actions">
@@ -242,9 +258,22 @@ export default function ManageSubscriptions() {
             <h3>{editingId ? 'Edit Plan' : 'New Plan'}</h3>
             <form onSubmit={savePlan}>
               <div className="form-group"><label>Name</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
-              <div className="form-group"><label>Price (₹)</label><input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
+              <div className="form-group">
+                <label>MRP / Original price (₹) - shown struck-out</label>
+                <input type="number" min="0" placeholder="e.g. 2499 (leave empty for no strike-out)" value={form.mrp} onChange={(e) => setForm({ ...form, mrp: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Offer price (₹) - what the student pays</label>
+                <input type="number" min="1" placeholder="e.g. 999" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
+                {offPercent(form.mrp, form.price) > 0 && (
+                  <small style={{ color: '#15803d', fontWeight: 600 }}>
+                    Students will see: <s>₹{form.mrp}</s> ₹{form.price} ({offPercent(form.mrp, form.price)}% OFF)
+                  </small>
+                )}
+              </div>
               <div className="form-group"><label>Duration (days)</label><input type="number" value={form.durationInDays} onChange={(e) => setForm({ ...form, durationInDays: e.target.value })} required /></div>
               <div className="form-group"><label>Features (comma separated)</label><textarea rows="3" value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} /></div>
+              {planMsg && <p className="error-state">{planMsg}</p>}
               <div className="mmc-admin-modal-actions">
                 <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Save</button>

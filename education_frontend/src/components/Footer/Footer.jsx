@@ -16,6 +16,7 @@ export default function Footer() {
             <Link to="/services">Services</Link>
             <Link to="/kcet-predictor">KCET Predictor</Link>
             <Link to="/pgcet-predictor">PGCET Predictor</Link>
+              <Link to="/gallery">Scholarships & welcome kits</Link>
             <Link to="/college-compare">College Compare</Link>
             <Link to="/contact">Contact</Link>
           </nav>
@@ -56,7 +57,7 @@ export default function Footer() {
             aria-label="MapMyCareer360 home"
           >
             <img
-              src="/images/MapMyCareer 360 website.png"
+              src="/images/MMC LOGO HORIZONTAL.png"
               alt="MapMyCareer360"
               className={`mmc-footer-logo ${logoLoaded ? "is-loaded" : ""}`}
               onLoad={() => setLogoLoaded(true)}

@@ -21,10 +21,13 @@ export default function GoogleReviews() {
 
   useEffect(() => {
     let alive = true;
-    api.get('/google-reviews')
-      .then((res) => { if (alive) setData(res.data); })
-      .catch(() => { if (alive) setFailed(true); });
-    return () => { alive = false; };
+    const load = () =>
+      api.get('/google-reviews')
+        .then((res) => { if (alive) { setData(res.data); setFailed(false); } })
+        .catch(() => { if (alive) setFailed(true); });
+    load();
+    const timer = setInterval(load, 10 * 60 * 1000); // keep the section fresh while the page stays open
+    return () => { alive = false; clearInterval(timer); };
   }, []);
 
   if (!data && !failed) return null; // still loading - avoid flashing sample content
@@ -55,7 +58,7 @@ export default function GoogleReviews() {
               <header>
                 {r.photo ? <img src={r.photo} alt="" referrerPolicy="no-referrer" loading="lazy" /> : <span className="mmc-gr-avatar">{r.author[0]}</span>}
                 <div>
-                  <strong>{r.author}</strong>
+                  {r.authorUrl ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer">{r.author}</a> : <strong>{r.author}</strong>}
                   {r.when ? <small>{r.when}</small> : null}
                 </div>
               </header>
@@ -65,6 +68,20 @@ export default function GoogleReviews() {
           ))}
         </div>
 
+        {live && (data.mapsUrl || data.writeReviewUrl) && (
+          <div className="mmc-gr-actions">
+            {data.mapsUrl && (
+              <a className="mmc-gr-btn" href={data.mapsUrl} target="_blank" rel="noopener noreferrer">
+                See all reviews on Google
+              </a>
+            )}
+            {data.writeReviewUrl && (
+              <a className="mmc-gr-btn" href={data.writeReviewUrl} target="_blank" rel="noopener noreferrer">
+                Write a review
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

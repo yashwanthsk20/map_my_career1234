@@ -50,3 +50,5 @@
   font-size: 0.8rem;
   border-style: dashed;
 }
+
+.mmc-paywall-plan-mrp { margin-right: 6px; font-size: 0.8rem; font-weight: 600; color: var(--mmc-muted); text-decoration: line-through; }

@@ -39,6 +39,7 @@ import AdminLayout from './admin/AdminLayout/AdminLayout.jsx';
 import AdminDashboard from './admin/AdminDashboard/AdminDashboard.jsx';
 import ManageStudents from './admin/ManageStudents/ManageStudents.jsx';
 import ManageSubscriptions from './admin/ManageSubscriptions/ManageSubscriptions.jsx';
+import ManagePromoCodes from './admin/ManagePromoCodes/ManagePromoCodes.jsx';
 import ManageAssessments from './admin/ManageAssessments/ManageAssessments.jsx';
 import ManageCareerRoadmap from './admin/ManageCareerRoadmap/ManageCareerRoadmap.jsx';
 import ManagePayments from './admin/ManagePayments/ManagePayments.jsx';
@@ -58,6 +59,8 @@ import Reports from './admin/Reports/Reports.jsx';
 import AdminSettings from './admin/AdminSettings/AdminSettings.jsx';
 import ManagePredictorLeads from './admin/ManagePredictorLeads/ManagePredictorLeads.jsx';
 import ManageKyc from './admin/ManageKyc/ManageKyc.jsx';
+import Gallery from './pages/Gallery/Gallery.jsx';
+import GalleryPhoto from './pages/Gallery/GalleryPhoto.jsx';
 
 // Resets scroll to the top whenever the page (route) changes
 function ScrollToTop() {
@@ -110,6 +113,8 @@ export default function App() {
             <Route path="/colleges/:id" element={<PublicLayout><CollegeDetail /></PublicLayout>} />
             <Route path="/college-admission-enquiry" element={<PublicLayout><CollegeAdmissionEnquiry /></PublicLayout>} />
             <Route path="/institute" element={<PublicLayout><Institute /></PublicLayout>} />
+            <Route path="/gallery" element={<PublicLayout><Gallery /></PublicLayout>} />
+<Route path="/gallery/:id" element={<PublicLayout><GalleryPhoto /></PublicLayout>} />
             <Route
               path="/dashboard"
               element={<PublicLayout><ProtectedRoute><StudentDashboard /></ProtectedRoute></PublicLayout>}
@@ -124,6 +129,7 @@ export default function App() {
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="students" element={<ManageStudents />} />
               <Route path="subscriptions" element={<ManageSubscriptions />} />
+              <Route path="promo-codes" element={<ManagePromoCodes />} />
               <Route path="assessments" element={<ManageAssessments />} />
               <Route path="career-roadmap" element={<ManageCareerRoadmap />} />
               <Route path="payments" element={<ManagePayments />} />

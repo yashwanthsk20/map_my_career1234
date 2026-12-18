@@ -110,6 +110,9 @@ export default function SubscriptionPopup() {
 
         {plan && (
           <div className="mmc-promo-price">
+            {Number(plan.mrp) > Number(plan.price) && (
+              <s className="mmc-promo-price-old">₹{plan.mrp}</s>
+            )}
             <span className="mmc-promo-price-amount">₹{plan.price}</span>
             <span className="mmc-promo-price-period">/ {plan.name}</span>
           </div>

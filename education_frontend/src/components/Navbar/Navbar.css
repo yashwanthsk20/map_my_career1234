@@ -25,43 +25,28 @@
   animation: mmc-nav-in var(--mmc-duration-enter) var(--mmc-ease) both;
 }
 
+/* ---- Brand / logo (new horizontal logo) ---- */
 .mmc-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 40px;
-  min-width: 120px;
+  position: relative;
+  display: block;
+  width: 230px;
+  height: 56px;
+  overflow: hidden;          /* hides the empty transparent padding */
   flex-shrink: 0;
 }
 
 .mmc-brand-img {
-  height: 100%;
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  height: 150px;             /* make bigger/smaller here */
   width: auto;
-  max-width: 52px;
-  object-fit: contain;
-  object-position: left center;
+  max-width: none;
+  transform: translate(-50%, -53%);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 .mmc-brand-img.is-loaded { opacity: 1; }
-
-.mmc-brand-name {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-  font-family: var(--mmc-font-display, var(--mmc-font));
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--mmc-blue);
-  white-space: nowrap;
-}
-
-.mmc-brand-360 {
-  color: var(--mmc-orange);
-  font-weight: 800;
-}
 
 .mmc-nav-links {
   display: flex;
@@ -309,9 +294,6 @@ body.mmc-menu-open {
     height: 64px;
     padding: 0 16px;
   }
-  .mmc-brand { min-width: 90px; height: 36px; gap: 8px; }
-  .mmc-brand-img { max-width: 40px; }
-  .mmc-brand-name { font-size: 0.92rem; }
 
   .mmc-nav-links {
     position: fixed;
@@ -387,8 +369,3 @@ body.mmc-menu-open {
   .mmc-nav-backdrop { top: 0; }
 }
 
-@media (max-width: 400px) {
-  .mmc-brand { min-width: 80px; gap: 6px; }
-  .mmc-brand-img { max-width: 34px; }
-  .mmc-brand-name { font-size: 0.84rem; }
-}
