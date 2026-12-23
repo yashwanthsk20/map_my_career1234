@@ -21,6 +21,14 @@ const ALLOW_DEV_SKIP_PAYMENT = import.meta.env.VITE_ALLOW_DEV_SKIP_PAYMENT === '
 // How long the "selected" tick is shown before auto-advancing (ms)
 const ADVANCE_DELAY = 350;
 
+// Prices are EXCLUDING GST. 18% is added at payment (the server does the real charge).
+const GST_RATE = 0.18;
+function addGst(base) {
+  const basePaise = Math.round(Number(base) * 100);
+  const gstPaise = Math.round(basePaise * GST_RATE);
+  return { gst: gstPaise / 100, total: (basePaise + gstPaise) / 100 };
+}
+
 // Converts any YouTube link (watch / youtu.be / shorts / embed) into an embeddable URL
 function toEmbedUrl(url) {
   const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
@@ -33,6 +41,17 @@ const FALLBACK_LEVELS = [
   { key: '11th', label: '11th Standard (1st PU)', subtitle: 'Plan your entrance prep and subject focus' },
   { key: '12th', label: '12th / PU / +2', subtitle: 'Find the best degree or course after 12th' },
   { key: 'degree', label: 'Degree / Graduation', subtitle: 'Find the best masters, exam or job route' },
+];
+
+// Asked from 11th onwards. The server uses this to block unsuitable recommendations.
+const STREAMS = [
+  { key: 'science-pcm', label: 'Science (PCM)', subtitle: 'Also choose this for engineering degrees' },
+  { key: 'science-pcb', label: 'Science (PCB)', subtitle: 'Also choose this for medical / life science degrees' },
+  { key: 'science-pcmb', label: 'Science (PCMB)', subtitle: 'Physics, Chemistry, Maths and Biology' },
+  { key: 'commerce', label: 'Commerce', subtitle: 'PU commerce, B.Com, BBA' },
+  { key: 'arts', label: 'Arts / Humanities', subtitle: 'PU arts, BA' },
+  { key: 'diploma', label: 'Diploma', subtitle: 'Polytechnic / technical diploma' },
+  { key: 'iti', label: 'ITI', subtitle: 'Industrial training trades' },
 ];
 
 // Small just-in-case fallback if the admin question bank is ever completely empty.
@@ -72,6 +91,7 @@ export default function CareerAssessment() {
   const [careerValueOptions, setCareerValueOptions] = useState([]);
   const [educationLevels, setEducationLevels] = useState([]);
   const [educationLevel, setEducationLevel] = useState('');
+  const [stream, setStream] = useState('');
   const [access, setAccess] = useState({ freeAccess: false, assessmentFee: 199 });
   const [intro, setIntro] = useState({ videoUrl: '', videoTitle: '' });
   const [paymentId, setPaymentId] = useState(null);
@@ -141,6 +161,13 @@ export default function CareerAssessment() {
 
   const embedUrl = toEmbedUrl(intro.videoUrl);
 
+  // 10th students have not chosen a stream yet
+  const needsStream = Boolean(educationLevel) && educationLevel !== '10th';
+  const streamMissing = needsStream && !stream;
+
+  // Price breakdown shown to the student before paying
+  const bill = addGst(access.assessmentFee);
+
   const loadQuestionsAndGo = async () => {
     setLoading(true); setError('');
     try {
@@ -163,6 +190,7 @@ export default function CareerAssessment() {
   const startAssessment = async () => {
     if (!student) { navigate('/login'); return; }
     if (!educationLevel) { setError('Please select your current class / education level first.'); return; }
+    if (streamMissing) { setError('Please select your current stream first.'); return; }
     setLoading(true); setError('');
     try {
       if (access.freeAccess) {
@@ -182,7 +210,9 @@ export default function CareerAssessment() {
 
       const options = {
         key: razorpayKeyId, amount, currency,
-        name: 'MapMyCareer360', description: 'Career Assessment Fee', order_id: razorpayOrderId,
+        name: 'MapMyCareer360',
+        description: `Career Assessment: ₹${payment.baseAmount} + 18% GST ₹${payment.gstAmount}`,
+        order_id: razorpayOrderId,
         handler: async (response) => {
           try {
             const verify = await api.post('/payments/verify', {
@@ -218,6 +248,7 @@ export default function CareerAssessment() {
   const skipPaymentDev = async () => {
     if (!student) { navigate('/login'); return; }
     if (!educationLevel) { setError('Please select your current class / education level first.'); return; }
+    if (streamMissing) { setError('Please select your current stream first.'); return; }
     setIsFree(true); setPaymentId(null);
     await loadQuestionsAndGo();
   };
@@ -236,7 +267,7 @@ export default function CareerAssessment() {
     try {
       const payload = {
         studentInfo: { fullName: student?.fullName || '' },
-        academicProfile: {},
+        academicProfile: { currentStream: needsStream ? stream : '' },
         educationLevel,
         careerValues: selectedValues,
         answers: Object.entries(finalAnswers).map(([questionId, selectedOptionIndex]) => ({ questionId, selectedOptionIndex })),
@@ -251,7 +282,7 @@ export default function CareerAssessment() {
     } finally {
       setLoading(false);
     }
-  }, [student, selectedValues, paymentId, isFree, educationLevel]);
+  }, [student, selectedValues, paymentId, isFree, educationLevel, needsStream, stream]);
 
   const goTo = useCallback((index, dir) => {
     setDirection(dir);
@@ -366,7 +397,7 @@ export default function CareerAssessment() {
 
               <ul className="mmc-ca-dash-list">
                 <li>Takes about 5 minutes - tap an answer and it moves straight to the next question.</li>
-                <li>{access.freeAccess ? 'You have free access via your active subscription.' : `One-time fee of ₹${access.assessmentFee} applies (free for subscribers).`}</li>
+                <li>{access.freeAccess ? 'You have free access via your active subscription.' : `One-time fee of ₹${access.assessmentFee} + 18% GST applies (free for subscribers).`}</li>
                 <li>Your report is saved to your dashboard and downloadable as a PDF.</li>
               </ul>
 
@@ -385,6 +416,24 @@ export default function CareerAssessment() {
                   ))}
                 </div>
               </div>
+
+              {needsStream && (
+                <div className="mmc-ca-level">
+                  <span className="mmc-ca-level-label">Which stream have you chosen?</span>
+                  <div className="mmc-ca-level-grid">
+                    {STREAMS.map((st) => (
+                      <button
+                        key={st.key} type="button"
+                        className={`mmc-ca-level-card ${stream === st.key ? 'selected' : ''}`}
+                        onClick={() => { setStream(st.key); setError(''); }}
+                      >
+                        <strong>{st.label}</strong>
+                        <span>{st.subtitle}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {careerValueOptions.length > 0 && (
                 <div className="mmc-ca-quick-values">
@@ -406,12 +455,19 @@ export default function CareerAssessment() {
 
               {error && <p className="mmc-ca-error">{error}</p>}
 
+              {!access.freeAccess && (
+                <p style={{ textAlign: 'center' }}>
+                  ₹{access.assessmentFee} + 18% GST (₹{bill.gst.toFixed(2)})
+                  <strong style={{ display: 'block' }}>Total payable: ₹{bill.total.toFixed(2)}</strong>
+                </p>
+              )}
+
               <div className="mmc-ca-start-actions">
-                <button className="btn-primary" onClick={startAssessment} disabled={loading || !educationLevel}>
-                  {loading ? 'Preparing...' : (access.freeAccess ? 'Start Free Assessment' : `Pay ₹${access.assessmentFee} & Start`)} →
+                <button className="btn-primary" onClick={startAssessment} disabled={loading || !educationLevel || streamMissing}>
+                  {loading ? 'Preparing...' : (access.freeAccess ? 'Start Free Assessment' : `Pay ₹${bill.total.toFixed(2)} & Start`)} →
                 </button>
                 {ALLOW_DEV_SKIP_PAYMENT && !access.freeAccess && (
-                  <button className="btn-outline mmc-ca-dev-skip" onClick={skipPaymentDev} disabled={loading || !educationLevel} type="button">
+                  <button className="btn-outline mmc-ca-dev-skip" onClick={skipPaymentDev} disabled={loading || !educationLevel || streamMissing} type="button">
                     ⚡ Skip Payment (Dev/Demo)
                   </button>
                 )}

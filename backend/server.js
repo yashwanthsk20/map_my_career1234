@@ -660,6 +660,8 @@ const paymentSchema = new Schema(
       required: true,
     },
     amount: { type: Number, required: true },
+    baseAmount: { type: Number },
+    gstAmount: { type: Number, default: 0 },
     gateway: {
       type: String,
       enum: ["razorpay", "phonepe", "stripe"],
@@ -1428,6 +1430,18 @@ function makeReferralCode(name) {
       .toUpperCase()
       .slice(0, 5) || "MMC";
   return base + Math.floor(1000 + Math.random() * 9000);
+}
+
+// Prices are EXCLUDING GST. 18% is added on top when the customer pays.
+const GST_RATE = 0.18;
+function addGst(base) {
+  const basePaise = Math.round(Number(base) * 100);
+  const gstPaise = Math.round(basePaise * GST_RATE);
+  return {
+    baseAmount: basePaise / 100,
+    gstAmount: gstPaise / 100,
+    total: (basePaise + gstPaise) / 100,
+  };
 }
 
 function makeInvoiceNumber() {
@@ -4095,8 +4109,9 @@ app.post(
       }
 
       // ---- Normal paid flow ----
+      const bill = addGst(finalPrice);
       const rzpOrder = await razorpay.orders.create({
-        amount: Math.round(finalPrice * 100), // paise
+        amount: Math.round(bill.total * 100), // paise
         currency: "INR",
         receipt: makeInvoiceNumber(),
       });
@@ -4105,7 +4120,9 @@ app.post(
         student: req.user.id,
         purpose: "subscription",
         plan: plan._id,
-        amount: finalPrice,
+        amount: bill.total,
+        baseAmount: bill.baseAmount,
+        gstAmount: bill.gstAmount,
         gateway: "razorpay",
         gatewayOrderId: rzpOrder.id,
         status: "created",
@@ -4715,15 +4732,18 @@ app.post("/api/assessment/pay", authRequired, async (req, res) => {
     /* fall back to default */
   }
   try {
+    const bill = addGst(assessmentFee);
     const rzpOrder = await razorpay.orders.create({
-      amount: Math.round(assessmentFee * 100),
+      amount: Math.round(bill.total * 100),
       currency: "INR",
       receipt: makeInvoiceNumber(),
     });
     const payment = await Payment.create({
       student: req.user.id,
       purpose: "assessment",
-      amount: assessmentFee,
+      amount: bill.total,
+      baseAmount: bill.baseAmount,
+      gstAmount: bill.gstAmount,
       gateway: "razorpay",
       gatewayOrderId: rzpOrder.id,
       status: "created",
@@ -4830,6 +4850,29 @@ app.post("/api/assessment/submit", authRequired, async (req, res) => {
       });
     });
 
+    // ---- Keep only the fields that suit the student's current stream ----
+    const ENGG = "Engineering & Technology", MED = "Medicine & Healthcare",
+      COM = "Commerce & Business", ARTS = "Arts & Humanities",
+      DESIGN = "Design & Creative Media", SCI = "Science & Research";
+    const STREAM_FIELDS = {
+      "science-pcm": [ENGG, SCI, DESIGN, COM, ARTS],
+      "science-pcb": [MED, SCI, DESIGN, COM, ARTS],
+      "science-pcmb": [ENGG, MED, SCI, DESIGN, COM, ARTS],
+      commerce: [COM, ARTS, DESIGN],
+      arts: [ARTS, DESIGN, COM],
+      diploma: [ENGG, DESIGN, COM],
+      iti: [ENGG, DESIGN],
+    };
+    const allowedFields =
+      levelDoc.key === "10th" ? null : STREAM_FIELDS[academicProfile?.currentStream];
+    if (allowedFields) {
+      [ENGG, MED, COM, ARTS, DESIGN, SCI].forEach((field) => {
+        if (!allowedFields.includes(field)) delete scores[field];
+      });
+      allowedFields.forEach((field) => {
+        if (scores[field] === undefined) scores[field] = 0;
+      });
+    }
     const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
     const topField = ranked[0]?.[0] || "";
     const secondField = ranked[1]?.[0] || "";
@@ -5294,8 +5337,9 @@ app.post("/api/predictors/pay", async (req, res) => {
       }
     }
 
+    const bill = addGst(predictorFee);
     const rzpOrder = await razorpay.orders.create({
-      amount: Math.round(predictorFee * 100),
+      amount: Math.round(bill.total * 100),
       currency: "INR",
       receipt: makeInvoiceNumber(),
     });
@@ -5303,7 +5347,9 @@ app.post("/api/predictors/pay", async (req, res) => {
     const payment = await Payment.create({
       student: studentId,
       purpose: "predictor",
-      amount: predictorFee,
+      amount: bill.total,
+      baseAmount: bill.baseAmount,
+      gstAmount: bill.gstAmount,
       gateway: "razorpay",
       gatewayOrderId: rzpOrder.id,
       status: "created",
@@ -7606,6 +7652,7 @@ app.get("/api/admin/reports/summary", adminOnly, async (req, res) => {
           $group: {
             _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
             total: { $sum: "$amount" },
+            gst: { $sum: "$gstAmount" },
           },
         },
         { $sort: { _id: 1 } },

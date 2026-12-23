@@ -9,6 +9,14 @@ const offPercent = (mrp, price) => {
   return m > 0 && p > 0 && m > p ? Math.round(((m - p) / m) * 100) : 0;
 };
 
+// Prices entered here EXCLUDE GST. 18% is added when the student pays.
+const GST_RATE = 0.18;
+function addGst(base) {
+  const basePaise = Math.round(Number(base) * 100);
+  const gstPaise = Math.round(basePaise * GST_RATE);
+  return { gst: (gstPaise / 100).toFixed(2), total: ((basePaise + gstPaise) / 100).toFixed(2) };
+}
+
 const TOOL_PRICE_FIELDS = [
   { key: 'assessment', label: 'Career Assessment', hint: 'One-time fee for a single Career Assessment attempt' },
   { key: 'kcet', label: 'KCET Predictor', hint: 'One-time fee to unlock one KCET prediction' },
@@ -148,13 +156,14 @@ export default function ManageSubscriptions() {
         <div className="card">
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Plan</th><th>MRP</th><th>Offer Price</th><th>Discount</th><th>Duration</th><th>Features</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Plan</th><th>MRP</th><th>Offer Price (excl. GST)</th><th>Student Pays (+18% GST)</th><th>Discount</th><th>Duration</th><th>Features</th><th>Actions</th></tr></thead>
               <tbody>
                 {plans.map((p) => (
                   <tr key={p._id}>
                     <td>{p.name}</td>
                     <td>{Number(p.mrp) > Number(p.price) ? <s style={{ color: '#6b7a90' }}>₹{p.mrp}</s> : '—'}</td>
                     <td><strong>₹{p.price}</strong></td>
+                    <td><strong>₹{addGst(p.price).total}</strong><br /><small>GST ₹{addGst(p.price).gst}</small></td>
                     <td>{offPercent(p.mrp, p.price) ? <span className="badge badge-safe">{offPercent(p.mrp, p.price)}% OFF</span> : '—'}</td>
                     <td>{p.durationInDays} days</td>
                     <td>{(p.features || []).join(', ')}</td>
@@ -174,17 +183,22 @@ export default function ManageSubscriptions() {
         <form className="card" style={{ padding: 24, maxWidth: 560 }} onSubmit={saveToolPrices}>
           <h3 style={{ marginTop: 0 }}>Individual Career Tool Prices</h3>
           <p style={{ color: '#6b7a90', marginTop: 0 }}>
-            What a student pays to use a single tool without a subscription. Changes show on the student dashboard and are charged at checkout.
+            What a student pays to use a single tool without a subscription. Enter prices without GST - 18% is added at checkout.
           </p>
           {TOOL_PRICE_FIELDS.map((f) => (
             <div className="form-group" key={f.key}>
-              <label>{f.label} (₹)</label>
+              <label>{f.label} (₹, excl. GST)</label>
               <input
                 type="number" min="1" step="1" required
                 value={toolPrices[f.key]}
                 onChange={(e) => setToolPrices({ ...toolPrices, [f.key]: e.target.value })}
               />
               <small style={{ color: '#6b7a90' }}>{f.hint}</small>
+              {Number(toolPrices[f.key]) > 0 && (
+                <small style={{ display: 'block', color: '#15803d', fontWeight: 600 }}>
+                  Student pays ₹{addGst(toolPrices[f.key]).total} (includes GST ₹{addGst(toolPrices[f.key]).gst})
+                </small>
+              )}
             </div>
           ))}
           {toolMsg.text && (
@@ -200,7 +214,7 @@ export default function ManageSubscriptions() {
         <div className="card">
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Student</th><th>Plan</th><th>Amount</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Student</th><th>Plan</th><th>Amount Paid</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
                 {subs.map((s) => (
                   <tr key={s._id}>
@@ -263,11 +277,16 @@ export default function ManageSubscriptions() {
                 <input type="number" min="0" placeholder="e.g. 2499 (leave empty for no strike-out)" value={form.mrp} onChange={(e) => setForm({ ...form, mrp: e.target.value })} />
               </div>
               <div className="form-group">
-                <label>Offer price (₹) - what the student pays</label>
+                <label>Offer price (₹, excl. GST)</label>
                 <input type="number" min="1" placeholder="e.g. 999" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
                 {offPercent(form.mrp, form.price) > 0 && (
                   <small style={{ color: '#15803d', fontWeight: 600 }}>
                     Students will see: <s>₹{form.mrp}</s> ₹{form.price} ({offPercent(form.mrp, form.price)}% OFF)
+                  </small>
+                )}
+                {Number(form.price) > 0 && (
+                  <small style={{ display: 'block', color: '#15803d', fontWeight: 600 }}>
+                    ₹{form.price} + 18% GST (₹{addGst(form.price).gst}) = ₹{addGst(form.price).total} to pay
                   </small>
                 )}
               </div>

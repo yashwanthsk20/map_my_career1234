@@ -36,8 +36,13 @@ const DEFAULT_TOOL_PRICES = { assessment: 199, kcet: 99, pgcet: 99 };
 const WHATSAPP_CHANNEL_URL =
   "https://whatsapp.com/channel/0029VbEP2737j6g0SHzTuw1u";
 
-// Prices already INCLUDE GST. This is only a label - nothing is added to the amount.
-const GST_NOTE = "Inclusive of 18% GST";
+// Prices are EXCLUDING GST. 18% is added at payment (the server does the real charge).
+const GST_RATE = 0.18;
+function addGst(base) {
+  const basePaise = Math.round(Number(base) * 100);
+  const gstPaise = Math.round(basePaise * GST_RATE);
+  return { gst: gstPaise / 100, total: (basePaise + gstPaise) / 100 };
+}
 
 const TOOLS = [
   {
@@ -501,7 +506,8 @@ export default function StudentDashboard() {
                           : `₹${toolPrices[t.key]} one-time`}
                         {!access[t.key] && (
                           <small style={{ display: "block", opacity: 0.75 }}>
-                            {GST_NOTE}
+                            + 18% GST (₹{addGst(toolPrices[t.key]).gst.toFixed(2)}) = ₹
+                            {addGst(toolPrices[t.key]).total.toFixed(2)}
                           </small>
                         )}
                       </span>
@@ -559,8 +565,7 @@ export default function StudentDashboard() {
               <div className="mmc-dash-table-head">
                 <h3>Payment History</h3>
                 <span className="mmc-dash-total-chip">
-                  Total paid: ₹{totalSpent.toLocaleString("en-IN")} (incl.
-                  18% GST)
+                  Total paid: ₹{totalSpent.toLocaleString("en-IN")}
                 </span>
               </div>
               {data.paymentHistory.length === 0 ? (
@@ -572,7 +577,7 @@ export default function StudentDashboard() {
                       <tr>
                         <th>Invoice</th>
                         <th>Purpose</th>
-                        <th>Amount (incl. 18% GST)</th>
+                        <th>Amount paid</th>
                         <th>Status</th>
                         <th>Date</th>
                       </tr>

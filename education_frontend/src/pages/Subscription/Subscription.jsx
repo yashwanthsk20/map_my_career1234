@@ -12,8 +12,13 @@ const FALLBACK_PLANS = [
   { _id: 'yearly', name: 'Yearly', price: 1, durationInDays: 365, features: ['Career Assessment access', 'KCET Predictor', 'PGCET Predictor', 'Priority support', '1-on-1 counselling session'] },
 ];
 
-// Prices already INCLUDE GST. This is only a label - nothing is added to the amount.
-const GST_NOTE = 'Inclusive of 18% GST';
+// Prices are EXCLUDING GST. 18% is added at payment (the server does the real charge).
+const GST_RATE = 0.18;
+function addGst(base) {
+  const basePaise = Math.round(Number(base) * 100);
+  const gstPaise = Math.round(basePaise * GST_RATE);
+  return { gst: gstPaise / 100, total: (basePaise + gstPaise) / 100 };
+}
 
 // MRP (struck-out price) only counts when admin set it higher than the offer price.
 const mrpOf = (plan) => (Number(plan.mrp) > Number(plan.price) ? Number(plan.mrp) : 0);
@@ -166,7 +171,7 @@ export default function Subscription() {
         amount,
         currency,
         name: 'MapMyCareer360',
-        description: `${plan.name} Subscription (incl. 18% GST)`,
+        description: `${plan.name}: ₹${payment.baseAmount} + 18% GST ₹${payment.gstAmount}`,
         order_id: razorpayOrderId,
         handler: async (response) => {
           try {
@@ -278,7 +283,8 @@ export default function Subscription() {
                       color: featured ? 'rgba(255, 255, 255, 0.72)' : 'var(--mmc-muted)',
                     }}
                   >
-                    {GST_NOTE}
+                    ₹{finalPrice} + 18% GST (₹{addGst(finalPrice).gst.toFixed(2)})
+                    <strong style={{ display: 'block' }}>Total payable: ₹{addGst(finalPrice).total.toFixed(2)}</strong>
                   </small>
                 )}
 
@@ -304,7 +310,7 @@ export default function Subscription() {
                     ? 'Processing...'
                     : finalPrice === 0
                       ? 'Activate for Free'
-                      : `Subscribe for ₹${finalPrice}`}
+                      : `Pay ₹${addGst(finalPrice).total.toFixed(2)}`}
                 </button>
 
                 <ul className="mmc-price-features">

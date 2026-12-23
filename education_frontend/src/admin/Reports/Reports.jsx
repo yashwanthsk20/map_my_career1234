@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import api from '../../api/api.js';
 import '../AdminCommon.css';
 
+const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
+
 export default function Reports() {
   const [summary, setSummary] = useState(null);
 
@@ -43,8 +45,17 @@ export default function Reports() {
             <h3>Revenue by Month</h3>
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Month</th><th>Revenue</th></tr></thead>
-                <tbody>{summary.revenueByMonth.map((row) => <tr key={row._id}><td>{row._id}</td><td>₹{row.total}</td></tr>)}</tbody>
+                <thead><tr><th>Month</th><th>Revenue (excl. GST)</th><th>GST</th><th>Total Collected</th></tr></thead>
+                <tbody>
+                  {summary.revenueByMonth.map((row) => (
+                    <tr key={row._id}>
+                      <td>{row._id}</td>
+                      <td>{money(row.total - (row.gst || 0))}</td>
+                      <td>{money(row.gst)}</td>
+                      <td>{money(row.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           </div>
