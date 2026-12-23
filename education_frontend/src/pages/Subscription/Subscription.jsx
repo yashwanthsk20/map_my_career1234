@@ -12,6 +12,9 @@ const FALLBACK_PLANS = [
   { _id: 'yearly', name: 'Yearly', price: 1, durationInDays: 365, features: ['Career Assessment access', 'KCET Predictor', 'PGCET Predictor', 'Priority support', '1-on-1 counselling session'] },
 ];
 
+// Prices already INCLUDE GST. This is only a label - nothing is added to the amount.
+const GST_NOTE = 'Inclusive of 18% GST';
+
 // MRP (struck-out price) only counts when admin set it higher than the offer price.
 const mrpOf = (plan) => (Number(plan.mrp) > Number(plan.price) ? Number(plan.mrp) : 0);
 
@@ -39,8 +42,8 @@ function badgeLabel(plan, featured) {
   return 'Starting Plan';
 }
 
-// Display-only calculation. The server is the source of truth at purchase time.
-// Display-only. Mirrors the server: whole rupees, ₹1 floor unless fully free.
+// Display-only. The server is the source of truth at purchase time.
+// Mirrors the server: whole rupees, ₹1 floor unless fully free.
 function applyPromo(plan, promo) {
   if (!promo) return plan.price;
   if (promo.applicablePlans?.length && !promo.applicablePlans.includes(String(plan._id))) return plan.price;
@@ -163,7 +166,7 @@ export default function Subscription() {
         amount,
         currency,
         name: 'MapMyCareer360',
-        description: `${plan.name} Subscription`,
+        description: `${plan.name} Subscription (incl. 18% GST)`,
         order_id: razorpayOrderId,
         handler: async (response) => {
           try {
@@ -241,7 +244,7 @@ export default function Subscription() {
           {orderedPlans.map((plan, index) => {
             const featured = isFeaturedPlan(plan, orderedPlans);
             const features = [...(plan.features || []), 'Full access via your Student Dashboard'];
-         const finalPrice = applyPromo(plan, promo);
+            const finalPrice = applyPromo(plan, promo);
             const hasDiscount = promo && finalPrice < plan.price;
             const mrp = mrpOf(plan);
             // price we compare against: MRP if admin set one, else the plan's offer price
@@ -266,6 +269,18 @@ export default function Subscription() {
                   {struck > 0 && <s className="mmc-price-old">MRP ₹{struck}</s>}
                   ₹{finalPrice} <small>INR {periodLabel(plan.durationInDays)}</small>
                 </div>
+
+                {finalPrice > 0 && (
+                  <small
+                    style={{
+                      display: 'block',
+                      marginBottom: 8,
+                      color: featured ? 'rgba(255, 255, 255, 0.72)' : 'var(--mmc-muted)',
+                    }}
+                  >
+                    {GST_NOTE}
+                  </small>
+                )}
 
                 {offPct > 0 && (
                   <span className="mmc-price-off">{offPct}% OFF · You save ₹{Math.round((basePrice - finalPrice) * 100) / 100}</span>

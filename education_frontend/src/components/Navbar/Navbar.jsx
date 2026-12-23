@@ -66,8 +66,6 @@ export default function Navbar() {
     <>
       <header className="mmc-navbar">
         <div className="container mmc-navbar-inner">
-          {/* New horizontal logo already contains the "MapMyCareer 360" name,
-              so the separate text span was removed to avoid showing it twice. */}
           <Link to="/" className="mmc-brand" onClick={close} aria-label="MapMyCareer360 home">
             <img
               src="/images/MMC LOGO HORIZONTAL.png"
@@ -93,12 +91,21 @@ export default function Navbar() {
             <NavLink to="/blog" onClick={close}>
               Blog
             </NavLink>
-            <NavLink to="/institute" onClick={close}>
-              Institute
+
+            {/* Desktop only: Institute stays in its original place */}
+            <NavLink to="/institute" className="mmc-nav-desktop-only" onClick={close}>
+              List Your College
             </NavLink>
+
             <NavLink to="/contact" onClick={close}>
               Contact
             </NavLink>
+
+            {/* Mobile (hamburger) only: extra menu */}
+            <NavLink to="/colleges" className="mmc-nav-mobile-only" onClick={close}>
+              Courses &amp; Colleges
+            </NavLink>
+
             <Link
               to={student ? "/dashboard" : "/register"}
               className="mmc-nav-referral"
@@ -106,6 +113,12 @@ export default function Navbar() {
             >
               Refer a friend
             </Link>
+
+            {/* Mobile (hamburger) only: Institute renamed and placed last */}
+            <NavLink to="/institute" className="mmc-nav-mobile-only" onClick={close}>
+              List Your College
+            </NavLink>
+
             <div className="mmc-nav-auth mmc-nav-mobile-only">
               {authButtons}
             </div>

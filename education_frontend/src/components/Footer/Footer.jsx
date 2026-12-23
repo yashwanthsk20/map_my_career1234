@@ -57,7 +57,7 @@ export default function Footer() {
             aria-label="MapMyCareer360 home"
           >
             <img
-              src="/images/MMC LOGO HORIZONTAL.png"
+              src="/images/Mapmycareer.png"
               alt="MapMyCareer360"
               className={`mmc-footer-logo ${logoLoaded ? "is-loaded" : ""}`}
               onLoad={() => setLogoLoaded(true)}

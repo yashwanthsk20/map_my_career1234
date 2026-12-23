@@ -56,17 +56,17 @@ export default function Services() {
 
           <MotionReveal variant="right" delay={90} className="mmc-svc-hero-aside">
             <div className="mmc-svc-hero-media">
-              <img src="/images/explore_college.jpg" alt="" loading="eager" />
+              <img src="/images/service.png" alt="" loading="eager" />
               <span className="mmc-svc-hero-badge">
                 <OutlineIcon name="target" size={14} />
                 Full admission path
               </span>
             </div>
-            <ul className="mmc-svc-hero-stats">
+            {/* <ul className="mmc-svc-hero-stats">
               <li><strong>8+</strong><span>Tools</span></li>
               <li><strong>₹1</strong><span>Launch plans</span></li>
               <li><strong>1:1</strong><span>Counselling</span></li>
-            </ul>
+            </ul> */}
           </MotionReveal>
         </div>
       </header>

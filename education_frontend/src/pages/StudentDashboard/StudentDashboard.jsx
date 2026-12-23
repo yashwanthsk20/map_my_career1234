@@ -32,6 +32,13 @@ const KYC_STATUS_META = {
 // a fallback in case the server does not send them.
 const DEFAULT_TOOL_PRICES = { assessment: 199, kcet: 99, pgcet: 99 };
 
+// WhatsApp channel for daily updates (shown after the referral agreement is accepted)
+const WHATSAPP_CHANNEL_URL =
+  "https://whatsapp.com/channel/0029VbEP2737j6g0SHzTuw1u";
+
+// Prices already INCLUDE GST. This is only a label - nothing is added to the amount.
+const GST_NOTE = "Inclusive of 18% GST";
+
 const TOOLS = [
   {
     key: "assessment",
@@ -492,6 +499,11 @@ export default function StudentDashboard() {
                         {access[t.key]
                           ? "Included"
                           : `₹${toolPrices[t.key]} one-time`}
+                        {!access[t.key] && (
+                          <small style={{ display: "block", opacity: 0.75 }}>
+                            {GST_NOTE}
+                          </small>
+                        )}
                       </span>
                       <span className="mmc-dash-tool-btn">
                         {access[t.key] ? "" : "Unlock"}{" "}
@@ -547,7 +559,8 @@ export default function StudentDashboard() {
               <div className="mmc-dash-table-head">
                 <h3>Payment History</h3>
                 <span className="mmc-dash-total-chip">
-                  Total paid: ₹{totalSpent.toLocaleString("en-IN")}
+                  Total paid: ₹{totalSpent.toLocaleString("en-IN")} (incl.
+                  18% GST)
                 </span>
               </div>
               {data.paymentHistory.length === 0 ? (
@@ -559,7 +572,7 @@ export default function StudentDashboard() {
                       <tr>
                         <th>Invoice</th>
                         <th>Purpose</th>
-                        <th>Amount</th>
+                        <th>Amount (incl. 18% GST)</th>
                         <th>Status</th>
                         <th>Date</th>
                       </tr>
@@ -609,24 +622,44 @@ export default function StudentDashboard() {
                       unlock your referral link.
                     </p>
                   ) : (
-                    <div className="mmc-referral-link">
-                      <input readOnly value={referralLink} />
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={copyLink}
-                      >
-                        {copied ? "Copied ✓" : "Copy"}
-                      </button>
-                      <a
-                        className="mmc-dash-whatsapp-btn"
-                        href={`https://wa.me/?text=${encodeURIComponent(`Check out MapMyCareer360 for career guidance & college admissions: ${referralLink}`)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <OutlineIcon name="whatsapp" size={16} /> Share
-                      </a>
-                    </div>
+                    <>
+                      <div className="mmc-referral-link">
+                        <input readOnly value={referralLink} />
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={copyLink}
+                        >
+                          {copied ? "Copied ✓" : "Copy"}
+                        </button>
+                        <a
+                          className="mmc-dash-whatsapp-btn"
+                          href={`https://wa.me/?text=${encodeURIComponent(`Check out MapMyCareer360 for career guidance & college admissions: ${referralLink}`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <OutlineIcon name="whatsapp" size={16} /> Share
+                        </a>
+                      </div>
+
+                      {referral?.agreementAccepted && (
+                        <a
+                          className="mmc-dash-whatsapp-btn"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 8,
+                            marginTop: 14,
+                          }}
+                          href={WHATSAPP_CHANNEL_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <OutlineIcon name="whatsapp" size={16} /> Join
+                          WhatsApp channel for daily updates
+                        </a>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
