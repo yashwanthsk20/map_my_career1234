@@ -16,7 +16,7 @@ export default function Footer() {
             <Link to="/services">Services</Link>
             <Link to="/kcet-predictor">KCET Predictor</Link>
             <Link to="/pgcet-predictor">PGCET Predictor</Link>
-              <Link to="/gallery">Scholarships & welcome kits</Link>
+            <Link to="/gallery">Scholarships & welcome kits</Link>
             <Link to="/college-compare">College Compare</Link>
             <Link to="/contact">Contact</Link>
           </nav>
@@ -98,6 +98,9 @@ export default function Footer() {
 
       <div className="mmc-footer-bottom">
         <p>© {new Date().getFullYear()} MapMyCareer360. All rights reserved.</p>
+        <Link to="/refund-policy" className="mmc-admin-link">
+          Refund Policy
+        </Link>
         <Link to="/admin/login" className="mmc-admin-link">
           Admin
         </Link>

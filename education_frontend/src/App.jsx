@@ -60,6 +60,7 @@ import ManagePredictorLeads from './admin/ManagePredictorLeads/ManagePredictorLe
 import ManageKyc from './admin/ManageKyc/ManageKyc.jsx';
 import Gallery from './pages/Gallery/Gallery.jsx';
 import GalleryPhoto from './pages/Gallery/GalleryPhoto.jsx';
+import RefundPolicy from './pages/RefundPolicy/RefundPolicy.jsx';
 
 // Resets scroll to the top whenever the page (route) changes
 function ScrollToTop() {
@@ -118,6 +119,9 @@ export default function App() {
               path="/dashboard"
               element={<PublicLayout><ProtectedRoute><StudentDashboard /></ProtectedRoute></PublicLayout>}
             />
+<Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
+
+
 
             {/* ---------------- Admin panel ---------------- */}
             <Route path="/admin/login" element={<AdminLogin />} />
