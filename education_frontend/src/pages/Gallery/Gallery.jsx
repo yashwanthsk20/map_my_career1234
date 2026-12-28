@@ -11,26 +11,25 @@ export default function Gallery() {
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/about'));
 
   useEffect(() => {
-    api
-      .get('/gallery')
+    api.get('/gallery')
       .then((res) => setImages(res.data.images || []))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
+  const back = (
+    <button type="button" className="mmc-gal-back" onClick={goBack}>
+      <OutlineIcon name="arrow" size={14} className="mmc-gal-back-icon" /> Back
+    </button>
+  );
+
   return (
     <div className="mmc-gal-page">
       <div className="container">
-        <button type="button" className="mmc-gal-back" onClick={goBack}>
-          <OutlineIcon name="arrow" size={14} className="mmc-gal-back-icon" /> Back
-        </button>
-
+        {back}
         <header className="mmc-gal-page-head">
           <h1>Scholarships &amp; welcome kits</h1>
-          <p>
-            Moments from the students we have supported
-            {images.length ? ` — ${images.length} photos` : ''}.
-          </p>
+          <p>Moments from the students we have supported{images.length ? ` — ${images.length} photos` : ''}.</p>
         </header>
 
         {loading ? (
@@ -49,6 +48,8 @@ export default function Gallery() {
             ))}
           </div>
         )}
+
+        <div style={{ textAlign: 'center', marginTop: 32 }}>{back}</div>
       </div>
     </div>
   );

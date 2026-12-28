@@ -4807,9 +4807,17 @@ app.post("/api/assessment/submit", authRequired, async (req, res) => {
     }
     // answers: [{ questionId, selectedOptionIndex }] across all 4 sections combined
 
-    if (!isFreeViaSubscription) {
-      const payment = await Payment.findById(paymentId);
-      if (!payment || payment.status !== "success") {
+    const freeAllowed =
+      ALLOW_DEV_SKIP_PAYMENT || !!(await getActiveSubscription(req.user.id));
+    if (!isFreeViaSubscription || !freeAllowed) {
+      const payment = mongoose.isValidObjectId(paymentId)
+        ? await Payment.findOne({ _id: paymentId, student: req.user.id, purpose: "assessment" })
+        : null;
+      if (
+        !payment ||
+        payment.status !== "success" ||
+        (await AssessmentResult.exists({ paymentId: payment._id }))
+      ) {
         return res
           .status(402)
           .json({
@@ -5646,6 +5654,18 @@ app.post(
   async (req, res) => {
     const { name, email, phone, message } = req.body;
     const msg = await ContactMessage.create({ name, email, phone, message });
+
+    if (mailer) {
+      mailer
+        .sendMail({
+          from: process.env.MAIL_FROM || process.env.SMTP_USER,
+          to: process.env.CONTACT_TO || "queries.mmc360@gmail.com",
+          replyTo: email,
+          subject: `Website enquiry from ${name}`,
+          text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "-"}\n\n${message}`,
+        })
+        .catch((e) => console.error("[Contact mail]", e.message));
+    }
     res
       .status(201)
       .json({
@@ -9363,6 +9383,22 @@ app.delete("/api/admin/ticker/:id", adminOnly, async (req, res) => {
   await TickerItem.findByIdAndDelete(req.params.id);
   cacheInvalidate("ticker");
   res.json({ success: true });
+});
+
+const TickerSetting = model(
+  "TickerSetting",
+  new Schema({ key: { type: String, unique: true }, seconds: Number }),
+);
+app.get("/api/ticker-speed", async (req, res) => {
+  const s = await TickerSetting.findOne({ key: "default" }).lean();
+  res.json({ success: true, seconds: s?.seconds || 6 });
+});
+app.put("/api/admin/ticker-speed", adminOnly, async (req, res) => {
+  const seconds = Number(req.body.seconds);
+  if (!(seconds >= 2 && seconds <= 30))
+    return res.status(400).json({ success: false, message: "Use 2 to 30 seconds" });
+  await TickerSetting.updateOne({ key: "default" }, { seconds }, { upsert: true });
+  res.json({ success: true, seconds });
 });
 
 /* ---------- Gallery (public + admin) ---------- */

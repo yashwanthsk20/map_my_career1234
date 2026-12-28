@@ -14,28 +14,20 @@ const SECTION_META = {
   adaptive: { label: 'Career Orientation', color: 'teal' },
 };
 const SECTION_ORDER = ['interest', 'aptitude', 'personality', 'adaptive'];
-
-// Dev/demo only - controlled by an env flag so it can never ship live in production.
 const ALLOW_DEV_SKIP_PAYMENT = import.meta.env.VITE_ALLOW_DEV_SKIP_PAYMENT === 'true';
-
-// How long the "selected" tick is shown before auto-advancing (ms)
 const ADVANCE_DELAY = 350;
 
-// Prices are EXCLUDING GST. 18% is added at payment (the server does the real charge).
-const GST_RATE = 0.18;
 function addGst(base) {
   const basePaise = Math.round(Number(base) * 100);
-  const gstPaise = Math.round(basePaise * GST_RATE);
+  const gstPaise = Math.round(basePaise * 0.18);
   return { gst: gstPaise / 100, total: (basePaise + gstPaise) / 100 };
 }
 
-// Converts any YouTube link (watch / youtu.be / shorts / embed) into an embeddable URL
 function toEmbedUrl(url) {
   const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
   return m ? `https://www.youtube.com/embed/${m[1]}` : '';
 }
 
-// Used only if the education-levels API cannot be reached at all.
 const FALLBACK_LEVELS = [
   { key: '10th', label: '10th Standard (SSLC)', subtitle: 'Find the best stream or diploma after 10th' },
   { key: '11th', label: '11th Standard (1st PU)', subtitle: 'Plan your entrance prep and subject focus' },
@@ -43,7 +35,6 @@ const FALLBACK_LEVELS = [
   { key: 'degree', label: 'Degree / Graduation', subtitle: 'Find the best masters, exam or job route' },
 ];
 
-// Asked from 11th onwards. The server uses this to block unsuitable recommendations.
 const STREAMS = [
   { key: 'science-pcm', label: 'Science (PCM)', subtitle: 'Also choose this for engineering degrees' },
   { key: 'science-pcb', label: 'Science (PCB)', subtitle: 'Also choose this for medical / life science degrees' },
@@ -54,65 +45,56 @@ const STREAMS = [
   { key: 'iti', label: 'ITI', subtitle: 'Industrial training trades' },
 ];
 
-// Small just-in-case fallback if the admin question bank is ever completely empty.
+const ENG = 'Engineering & Technology';
+const ART = 'Arts & Humanities';
+const DES = 'Design & Creative Media';
+const COM = 'Commerce & Business';
+const SCI = 'Science & Research';
+const MED = 'Medicine & Healthcare';
+const fq = (id, question, options) => [{ id, question, options: options.map(([label, weights]) => ({ label, weights })) }];
 const FALLBACK_SECTIONS = {
-  interest: [{ id: 'f1', question: 'Which activity excites you the most?', options: [
-    { label: 'Solving math puzzles', weights: { 'Engineering & Technology': 3 } },
-    { label: 'Debating current affairs', weights: { 'Arts & Humanities': 3 } },
-    { label: 'Sketching and designing', weights: { 'Design & Creative Media': 3 } },
-    { label: 'Running a small business idea', weights: { 'Commerce & Business': 3 } },
-  ] }],
-  aptitude: [{ id: 'f2', question: 'Which comes naturally to you?', options: [
-    { label: 'Spotting patterns in numbers', weights: { 'Engineering & Technology': 2, 'Science & Research': 2 } },
-    { label: 'Explaining ideas clearly', weights: { 'Arts & Humanities': 3 } },
-    { label: 'Visualising how something should look', weights: { 'Design & Creative Media': 3 } },
-    { label: 'Estimating costs and value', weights: { 'Commerce & Business': 3 } },
-  ] }],
-  personality: [{ id: 'f3', question: 'In a group, you usually:', options: [
-    { label: 'Analyze the data', weights: { 'Science & Research': 3 } },
-    { label: 'Lead the discussion', weights: { 'Commerce & Business': 2 } },
-    { label: 'Design the presentation', weights: { 'Design & Creative Media': 3 } },
-    { label: 'Care for how everyone feels', weights: { 'Medicine & Healthcare': 3 } },
-  ] }],
-  adaptive: [{ id: 'f4', question: 'Which career sounds most appealing right now?', options: [
-    { label: 'Engineer / Scientist', weights: { 'Engineering & Technology': 3 } },
-    { label: 'Doctor / Healthcare professional', weights: { 'Medicine & Healthcare': 3 } },
-    { label: 'Entrepreneur / Manager', weights: { 'Commerce & Business': 3 } },
-    { label: 'Designer / Creator', weights: { 'Design & Creative Media': 3 } },
-  ] }],
+  interest: fq('f1', 'Which activity excites you the most?', [
+    ['Solving math puzzles', { [ENG]: 3 }], ['Debating current affairs', { [ART]: 3 }],
+    ['Sketching and designing', { [DES]: 3 }], ['Running a small business idea', { [COM]: 3 }]]),
+  aptitude: fq('f2', 'Which comes naturally to you?', [
+    ['Spotting patterns in numbers', { [ENG]: 2, [SCI]: 2 }], ['Explaining ideas clearly', { [ART]: 3 }],
+    ['Visualising how something should look', { [DES]: 3 }], ['Estimating costs and value', { [COM]: 3 }]]),
+  personality: fq('f3', 'In a group, you usually:', [
+    ['Analyze the data', { [SCI]: 3 }], ['Lead the discussion', { [COM]: 2 }],
+    ['Design the presentation', { [DES]: 3 }], ['Care for how everyone feels', { [MED]: 3 }]]),
+  adaptive: fq('f4', 'Which career sounds most appealing right now?', [
+    ['Engineer / Scientist', { [ENG]: 3 }], ['Doctor / Healthcare professional', { [MED]: 3 }],
+    ['Entrepreneur / Manager', { [COM]: 3 }], ['Designer / Creator', { [DES]: 3 }]]),
 };
 
 export default function CareerAssessment() {
   const { student } = useAuth();
   const navigate = useNavigate();
 
-  const [phase, setPhase] = useState('intro'); // intro | quiz | result
+  const [phase, setPhase] = useState('intro');
   const [sections, setSections] = useState(null);
   const [careerValueOptions, setCareerValueOptions] = useState([]);
   const [educationLevels, setEducationLevels] = useState([]);
   const [educationLevel, setEducationLevel] = useState('');
   const [stream, setStream] = useState('');
   const [access, setAccess] = useState({ freeAccess: false, assessmentFee: 199 });
+  const [taken, setTaken] = useState(false); // has this student taken it before?
   const [intro, setIntro] = useState({ videoUrl: '', videoTitle: '' });
   const [paymentId, setPaymentId] = useState(null);
   const [isFree, setIsFree] = useState(false);
-
   const [selectedValues, setSelectedValues] = useState([]);
   const [current, setCurrent] = useState(0);
-  const [answers, setAnswers] = useState({}); // { questionId: selectedOptionIndex }
-  const [direction, setDirection] = useState('forward'); // drives slide animation
+  const [answers, setAnswers] = useState({});
+  const [direction, setDirection] = useState('forward');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Refs so the delayed auto-advance never reads stale state, and so a
-  // double-tap can't skip two questions.
   const answersRef = useRef({});
   const lockRef = useRef(false);
   const timerRef = useRef(null);
-  const finalAnswersRef = useRef(null); // kept so a failed submit can be retried
+  const finalAnswersRef = useRef(null);
 
-  // Public price - works before login, so the fee is always the one set in admin
   useEffect(() => {
     api.get('/tool-prices')
       .then((res) => {
@@ -120,33 +102,21 @@ export default function CareerAssessment() {
         if (fee) setAccess((a) => ({ ...a, assessmentFee: fee }));
       })
       .catch(() => {});
-  }, []);
-
-  // Logged-in: free-access flag (+ fee) for this student
-  useEffect(() => {
-    if (!student) return;
-    api.get('/assessment/access').then((res) => setAccess(res.data)).catch(() => {});
-  }, [student]);
-
-  // Admin-set intro video
-  useEffect(() => {
     api.get('/assessment/settings').then((res) => setIntro(res.data)).catch(() => {});
-  }, []);
-
-  useEffect(() => {
     api.get('/career-values').then((res) => setCareerValueOptions(res.data.values || [])).catch(() => {});
-  }, []);
-
-  useEffect(() => {
     api.get('/education-levels')
-      .then((res) => {
-        const list = res.data.levels || [];
-        setEducationLevels(list.length ? list : FALLBACK_LEVELS);
-      })
+      .then((res) => setEducationLevels(res.data.levels?.length ? res.data.levels : FALLBACK_LEVELS))
       .catch(() => setEducationLevels(FALLBACK_LEVELS));
   }, []);
 
-  // Clear any pending auto-advance if the page is left
+  useEffect(() => {
+    if (!student) return;
+    api.get('/assessment/access').then((res) => setAccess(res.data)).catch(() => {});
+    api.get('/students/dashboard')
+      .then((res) => setTaken(res.data.assessmentHistory?.length > 0))
+      .catch(() => {});
+  }, [student]);
+
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const flatQuestions = useMemo(() => {
@@ -154,19 +124,13 @@ export default function CareerAssessment() {
     return SECTION_ORDER.flatMap((cat) => (sections[cat] || []).map((q) => ({ ...q, category: cat })));
   }, [sections]);
 
-  const selectedLevelLabel = useMemo(
-    () => educationLevels.find((l) => l.key === educationLevel)?.label || '',
-    [educationLevels, educationLevel]
-  );
-
+  const selectedLevelLabel = educationLevels.find((l) => l.key === educationLevel)?.label || '';
   const embedUrl = toEmbedUrl(intro.videoUrl);
-
-  // 10th students have not chosen a stream yet
   const needsStream = Boolean(educationLevel) && educationLevel !== '10th';
   const streamMissing = needsStream && !stream;
-
-  // Price breakdown shown to the student before paying
   const bill = addGst(access.assessmentFee);
+  const retake = taken && !access.freeAccess;
+  const notReady = loading || !educationLevel || streamMissing;
 
   const loadQuestionsAndGo = async () => {
     setLoading(true); setError('');
@@ -187,10 +151,15 @@ export default function CareerAssessment() {
     }
   };
 
+  const canStart = () => {
+    if (!student) { navigate('/login'); return false; }
+    if (!educationLevel) { setError('Please select your current class / education level first.'); return false; }
+    if (streamMissing) { setError('Please select your current stream first.'); return false; }
+    return true;
+  };
+
   const startAssessment = async () => {
-    if (!student) { navigate('/login'); return; }
-    if (!educationLevel) { setError('Please select your current class / education level first.'); return; }
-    if (streamMissing) { setError('Please select your current stream first.'); return; }
+    if (!canStart()) return;
     setLoading(true); setError('');
     try {
       if (access.freeAccess) {
@@ -198,7 +167,6 @@ export default function CareerAssessment() {
         await loadQuestionsAndGo();
         return;
       }
-
       const pay = await api.post('/assessment/pay');
       const { payment, razorpayOrderId, razorpayKeyId, amount, currency } = pay.data;
       const loaded = await loadRazorpayScript();
@@ -207,8 +175,8 @@ export default function CareerAssessment() {
         setLoading(false);
         return;
       }
-
-      const options = {
+      const fail = () => { setError('Payment verification failed. Please try again.'); setLoading(false); };
+      openRazorpay({
         key: razorpayKeyId, amount, currency,
         name: 'MapMyCareer360',
         description: `Career Assessment: ₹${payment.baseAmount} + 18% GST ₹${payment.gstAmount}`,
@@ -221,34 +189,25 @@ export default function CareerAssessment() {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
             });
-            if (verify.data.success) {
-              setPaymentId(payment._id); setIsFree(false);
-              await loadQuestionsAndGo();
-            } else {
-              setError('Payment verification failed. Please try again.');
-              setLoading(false);
-            }
+            if (!verify.data.success) return fail();
+            setPaymentId(payment._id); setIsFree(false);
+            await loadQuestionsAndGo();
           } catch {
-            setError('Payment verification failed. Please try again.');
-            setLoading(false);
+            fail();
           }
         },
         modal: { ondismiss: () => setLoading(false) },
         prefill: { name: student?.fullName, email: student?.email, contact: student?.phone },
         theme: { color: '#f57c00' },
-      };
-      openRazorpay(options, setError);
+      }, setError);
     } catch {
       setError('Could not start assessment. Please try again.');
       setLoading(false);
     }
   };
 
-  // Dev/demo shortcut - only rendered when VITE_ALLOW_DEV_SKIP_PAYMENT is set.
   const skipPaymentDev = async () => {
-    if (!student) { navigate('/login'); return; }
-    if (!educationLevel) { setError('Please select your current class / education level first.'); return; }
-    if (streamMissing) { setError('Please select your current stream first.'); return; }
+    if (!canStart()) return;
     setIsFree(true); setPaymentId(null);
     await loadQuestionsAndGo();
   };
@@ -256,8 +215,7 @@ export default function CareerAssessment() {
   const toggleValue = (key) => {
     setSelectedValues((prev) => {
       if (prev.includes(key)) return prev.filter((k) => k !== key);
-      if (prev.length >= 3) return prev;
-      return [...prev, key];
+      return prev.length >= 3 ? prev : [...prev, key];
     });
   };
 
@@ -265,16 +223,16 @@ export default function CareerAssessment() {
     finalAnswersRef.current = finalAnswers;
     setLoading(true); setError('');
     try {
-      const payload = {
+      const res = await api.post('/assessment/submit', {
         studentInfo: { fullName: student?.fullName || '' },
         academicProfile: { currentStream: needsStream ? stream : '' },
         educationLevel,
         careerValues: selectedValues,
         answers: Object.entries(finalAnswers).map(([questionId, selectedOptionIndex]) => ({ questionId, selectedOptionIndex })),
         paymentId, isFreeViaSubscription: isFree,
-      };
-      const res = await api.post('/assessment/submit', payload);
+      });
       setResult(res.data.result);
+      setTaken(true);
       setPhase('result');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not submit assessment.');
@@ -291,26 +249,19 @@ export default function CareerAssessment() {
   }, []);
 
   const selectOption = useCallback((idx) => {
-    if (lockRef.current) return;                 // ignore double taps during the advance delay
+    if (lockRef.current) return;
     const q = flatQuestions[current];
     if (!q) return;
     lockRef.current = true;
-
     const next = { ...answersRef.current, [q.id]: idx };
     answersRef.current = next;
     setAnswers(next);
     setError('');
-
-    // Drop focus so no browser focus/active/hover style is carried to the next question
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-
+    document.activeElement?.blur?.();
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      if (current < flatQuestions.length - 1) {
-        goTo(current + 1, 'forward');
-      } else {
-        submit(next);
-      }
+      if (current < flatQuestions.length - 1) goTo(current + 1, 'forward');
+      else submit(next);
     }, ADVANCE_DELAY);
   }, [current, flatQuestions, goTo, submit]);
 
@@ -320,7 +271,6 @@ export default function CareerAssessment() {
     goTo(current - 1, 'back');
   }, [current, loading, goTo]);
 
-  // "Next" is only offered for questions already answered (after going back)
   const nextQuestion = useCallback(() => {
     if (loading) return;
     const q = flatQuestions[current];
@@ -330,7 +280,6 @@ export default function CareerAssessment() {
     else submit(answersRef.current);
   }, [current, flatQuestions, goTo, loading, submit]);
 
-  // Keyboard: 1-9 picks an option, ← goes back, → goes forward (if answered)
   useEffect(() => {
     if (phase !== 'quiz') return undefined;
     const onKey = (e) => {
@@ -351,7 +300,6 @@ export default function CareerAssessment() {
   const answeredCount = Object.keys(answers).length;
   const currentAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
 
-  // Per-section progress (e.g. "Aptitude 2/5") for the pills
   const sectionProgress = useMemo(() => {
     const out = {};
     SECTION_ORDER.forEach((cat) => {
@@ -361,9 +309,22 @@ export default function CareerAssessment() {
     return out;
   }, [flatQuestions, answers]);
 
+  const choiceGrid = (title, list, selected, pick) => (
+    <div className="mmc-ca-level">
+      <span className="mmc-ca-level-label">{title}</span>
+      <div className="mmc-ca-level-grid">
+        {list.map((l) => (
+          <button key={l.key} type="button" className={`mmc-ca-level-card ${selected === l.key ? 'selected' : ''}`} onClick={() => { pick(l.key); setError(''); }}>
+            <strong>{l.label}</strong>
+            {l.subtitle && <span>{l.subtitle}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="mmc-assessment-page mmc-assessment-page--lean">
-
       <div className="mmc-ca-title-row container">
         <span className="mono mmc-ca-eyebrow">MMC Navigator · Career Assessment</span>
         <h1>Discover the route <span className="mmc-ca-grad">only you</span> can take.</h1>
@@ -377,12 +338,10 @@ export default function CareerAssessment() {
 
       <section className="mmc-ca-section mmc-ca-action mmc-ca-action--top">
         <div className="container mmc-ca-action-inner">
-
           {phase === 'intro' && (
             <div className="mmc-ca-start-card">
               <span className="mono">Take the first step</span>
               <h2>Before You Begin</h2>
-
               {embedUrl && (
                 <div style={{ position: 'relative', paddingTop: '56.25%', margin: '12px 0 18px', borderRadius: 12, overflow: 'hidden' }}>
                   <iframe
@@ -394,46 +353,14 @@ export default function CareerAssessment() {
                   />
                 </div>
               )}
-
               <ul className="mmc-ca-dash-list">
                 <li>Takes about 5 minutes - tap an answer and it moves straight to the next question.</li>
                 <li>{access.freeAccess ? 'You have free access via your active subscription.' : `One-time fee of ₹${access.assessmentFee} + 18% GST applies (free for subscribers).`}</li>
                 <li>Your report is saved to your dashboard and downloadable as a PDF.</li>
               </ul>
 
-              <div className="mmc-ca-level">
-                <span className="mmc-ca-level-label">First, select your current class / education level</span>
-                <div className="mmc-ca-level-grid">
-                  {educationLevels.map((l) => (
-                    <button
-                      key={l.key} type="button"
-                      className={`mmc-ca-level-card ${educationLevel === l.key ? 'selected' : ''}`}
-                      onClick={() => { setEducationLevel(l.key); setError(''); }}
-                    >
-                      <strong>{l.label}</strong>
-                      {l.subtitle && <span>{l.subtitle}</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {needsStream && (
-                <div className="mmc-ca-level">
-                  <span className="mmc-ca-level-label">Which stream have you chosen?</span>
-                  <div className="mmc-ca-level-grid">
-                    {STREAMS.map((st) => (
-                      <button
-                        key={st.key} type="button"
-                        className={`mmc-ca-level-card ${stream === st.key ? 'selected' : ''}`}
-                        onClick={() => { setStream(st.key); setError(''); }}
-                      >
-                        <strong>{st.label}</strong>
-                        <span>{st.subtitle}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {choiceGrid('First, select your current class / education level', educationLevels, educationLevel, setEducationLevel)}
+              {needsStream && choiceGrid('Which stream have you chosen?', STREAMS, stream, setStream)}
 
               {careerValueOptions.length > 0 && (
                 <div className="mmc-ca-quick-values">
@@ -454,7 +381,12 @@ export default function CareerAssessment() {
               )}
 
               {error && <p className="mmc-ca-error">{error}</p>}
-
+              {retake && (
+                <p style={{ textAlign: 'center' }}>
+                  <strong style={{ display: 'block' }}>You have already taken the assessment.</strong>
+                  Take a subscription, or pay to take the assessment once more.
+                </p>
+              )}
               {!access.freeAccess && (
                 <p style={{ textAlign: 'center' }}>
                   ₹{access.assessmentFee} + 18% GST (₹{bill.gst.toFixed(2)})
@@ -463,11 +395,12 @@ export default function CareerAssessment() {
               )}
 
               <div className="mmc-ca-start-actions">
-                <button className="btn-primary" onClick={startAssessment} disabled={loading || !educationLevel || streamMissing}>
-                  {loading ? 'Preparing...' : (access.freeAccess ? 'Start Free Assessment' : `Pay ₹${bill.total.toFixed(2)} & Start`)} →
+                {retake && <Link className="btn-outline" to="/subscription">Take a subscription</Link>}
+                <button className="btn-primary" onClick={startAssessment} disabled={notReady}>
+                  {loading ? 'Preparing...' : access.freeAccess ? 'Start Free Assessment' : `Pay ₹${bill.total.toFixed(2)} & ${retake ? 'Retake' : 'Start'}`} →
                 </button>
                 {ALLOW_DEV_SKIP_PAYMENT && !access.freeAccess && (
-                  <button className="btn-outline mmc-ca-dev-skip" onClick={skipPaymentDev} disabled={loading || !educationLevel || streamMissing} type="button">
+                  <button className="btn-outline mmc-ca-dev-skip" onClick={skipPaymentDev} disabled={notReady} type="button">
                     ⚡ Skip Payment (Dev/Demo)
                   </button>
                 )}
@@ -479,15 +412,15 @@ export default function CareerAssessment() {
           {phase === 'quiz' && currentQuestion && (
             <div className="mmc-ca-quiz-card">
               <div className="mmc-ca-quiz-section-row">
-                {SECTION_ORDER.filter((cat) => sectionProgress[cat]?.total > 0).map((cat) => (
-                  <span
-                    key={cat}
-                    className={`mmc-ca-section-pill accent-${SECTION_META[cat].color}${cat === currentQuestion.category ? ' is-active' : ''}${sectionProgress[cat].done === sectionProgress[cat].total ? ' is-done' : ''}`}
-                  >
-                    {sectionProgress[cat].done === sectionProgress[cat].total ? '✓ ' : ''}{SECTION_META[cat].label}
-                    <small> {sectionProgress[cat].done}/{sectionProgress[cat].total}</small>
-                  </span>
-                ))}
+                {SECTION_ORDER.filter((cat) => sectionProgress[cat]?.total > 0).map((cat) => {
+                  const done = sectionProgress[cat].done === sectionProgress[cat].total;
+                  return (
+                    <span key={cat} className={`mmc-ca-section-pill accent-${SECTION_META[cat].color}${cat === currentQuestion.category ? ' is-active' : ''}${done ? ' is-done' : ''}`}>
+                      {done ? '✓ ' : ''}{SECTION_META[cat].label}
+                      <small> {sectionProgress[cat].done}/{sectionProgress[cat].total}</small>
+                    </span>
+                  );
+                })}
               </div>
               <div className="mmc-ca-quiz-progress">
                 <div className={`mmc-ca-quiz-progress-bar accent-${currentMeta.color}`} style={{ width: `${(answeredCount / flatQuestions.length) * 100}%` }} />
@@ -496,9 +429,6 @@ export default function CareerAssessment() {
                 Question {current + 1} of {flatQuestions.length} · {currentMeta.label}
                 {selectedLevelLabel ? ` · ${selectedLevelLabel}` : ''}
               </p>
-
-              {/* Everything that depends on the question is keyed by the question id,
-                  so React rebuilds the option buttons for every new question. */}
               <div key={currentQuestion.id} className={`mmc-ca-quiz-slide slide-${direction}`}>
                 <h3 className="mmc-ca-quiz-question-anim">{currentQuestion.question}</h3>
                 <div className="mmc-ca-quiz-options" role="radiogroup" aria-label={currentQuestion.question}>
@@ -509,10 +439,7 @@ export default function CareerAssessment() {
                         key={`${currentQuestion.id}-${idx}`}
                         className={`mmc-ca-quiz-option ${isSelected ? 'selected' : ''}`}
                         onClick={() => selectOption(idx)}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        disabled={loading}
+                        type="button" role="radio" aria-checked={isSelected} disabled={loading}
                       >
                         <span className="mmc-ca-quiz-option-key">{idx + 1}</span>
                         <span className="mmc-ca-quiz-option-label">{opt.label}</span>
@@ -522,7 +449,6 @@ export default function CareerAssessment() {
                   })}
                 </div>
               </div>
-
               {loading && <p className="mmc-ca-quiz-loading">Generating your report...</p>}
               {error && (
                 <div className="mmc-ca-error">
@@ -532,7 +458,6 @@ export default function CareerAssessment() {
                   )}
                 </div>
               )}
-
               <div className="mmc-ca-quiz-nav">
                 <button className="btn-outline" onClick={prevQuestion} disabled={current === 0 || loading} type="button">← Previous</button>
                 {currentAnswer !== undefined && !loading && (

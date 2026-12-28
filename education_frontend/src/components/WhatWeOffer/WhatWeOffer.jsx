@@ -51,13 +51,13 @@ const OFFERS = [
     description: 'Counsellor follow-through on documents, enquiries and joining.',
     tone: 'blue',
   },
-  {
-    to: '/contact',
+   {
+    to: '/gallery',
     icon: 'chat',
     n: '06',
     slot: 'p6',
-    title: 'Expert guidance',
-    description: 'One-on-one mentorship to turn results into a clear decision.',
+    title: 'Scholarship',
+    description: 'See our scholarship and welcome kit moments.',
     tone: 'orange',
   },
 ];

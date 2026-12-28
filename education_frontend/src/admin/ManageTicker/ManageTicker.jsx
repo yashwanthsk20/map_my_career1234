@@ -3,15 +3,29 @@ import api from '../../api/api.js';
 import '../AdminCommon.css';
 
 const empty = { text: '', link: '', order: 0, isActive: true };
+const box = { padding: 20, marginBottom: 20 };
 
 export default function ManageTicker() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState(null);
+  const [seconds, setSeconds] = useState(6);
 
   const load = () => api.get('/admin/ticker').then((res) => setItems(res.data.items || []));
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    api.get('/ticker-speed').then((res) => setSeconds(res.data.seconds)).catch(() => {});
+  }, []);
 
+  const saveSpeed = async (e) => {
+    e.preventDefault();
+    try {
+      await api.put('/admin/ticker-speed', { seconds });
+      window.alert('Speed saved');
+    } catch {
+      window.alert('Could not save the speed');
+    }
+  };
   const save = async (e) => {
     e.preventDefault();
     if (editingId) await api.put(`/admin/ticker/${editingId}`, form);
@@ -24,31 +38,28 @@ export default function ManageTicker() {
     if (!window.confirm('Delete this item?')) return;
     await api.delete(`/admin/ticker/${id}`); load();
   };
+  const field = (key, label, props) => (
+    <div className="form-group"><label>{label}</label>
+      <input {...props} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></div>
+  );
 
   return (
     <div>
       <div className="mmc-admin-page-header">
-        <div>
-          <h1>Scrolling Banner / News</h1>
-          <p>Items shown in the moving strip on the home page. Add exam names, announcements or news.</p>
-        </div>
+        <div><h1>Scrolling Banner / News</h1><p>Items shown in the moving strip on the home page.</p></div>
       </div>
-
-      <div className="card" style={{ padding: 20, marginBottom: 20 }}>
-        <form onSubmit={save}>
-          <div className="form-group"><label>Text</label>
-            <input required value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} /></div>
-          <div className="form-group"><label>Link (optional)</label>
-            <input placeholder="/kcet-predictor or https://..." value={form.link}
-              onChange={(e) => setForm({ ...form, link: e.target.value })} /></div>
-          <div className="form-group"><label>Order</label>
-            <input type="number" value={form.order} onChange={(e) => setForm({ ...form, order: e.target.value })} /></div>
-          <button className="btn btn-primary" type="submit">{editingId ? 'Update' : '+ Add Item'}</button>
-          {editingId && <button type="button" className="btn btn-outline" style={{ marginLeft: 8 }}
-            onClick={() => { setForm(empty); setEditingId(null); }}>Cancel</button>}
-        </form>
-      </div>
-
+      <form className="card" style={box} onSubmit={saveSpeed}>
+        <div className="form-group"><label>Seconds per item (2 to 30, higher is slower)</label>
+          <input type="number" min="2" max="30" required value={seconds} onChange={(e) => setSeconds(e.target.value)} /></div>
+        <button className="btn btn-primary" type="submit">Save speed</button>
+      </form>
+      <form className="card" style={box} onSubmit={save}>
+        {field('text', 'Text', { required: true })}
+        {field('link', 'Link (optional)', { placeholder: '/kcet-predictor or https://...' })}
+        {field('order', 'Order', { type: 'number' })}
+        <button className="btn btn-primary" type="submit">{editingId ? 'Update' : '+ Add Item'}</button>
+        {editingId && <button type="button" className="btn btn-outline" style={{ marginLeft: 8 }} onClick={() => { setForm(empty); setEditingId(null); }}>Cancel</button>}
+      </form>
       <div className="card">
         {items.length === 0 ? <div className="empty-state">No items yet. The site shows its default list.</div> : (
           <div className="table-wrap"><table>

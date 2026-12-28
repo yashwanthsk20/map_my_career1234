@@ -50,9 +50,9 @@ export default function HeroHome() {
           <p className="mmc-hero-sub">
           Your trusted partner for career counselling, college admissions, and placement success.
           </p>
-          <p className="mmc-hero-sub mmc-hero-sub--2">
+          {/* <p className="mmc-hero-sub mmc-hero-sub--2">
             Start with a free assessment, then shortlist campuses that actually match your rank.
-          </p>
+          </p> */}
 
           <div className="mmc-hero-swatches">
             {HERO_PILLS.map((pill) => (
@@ -68,9 +68,9 @@ export default function HeroHome() {
               <Link to="/dashboard" className="mmc-hero-cta">
                 Open dashboard
               </Link>
-              <Link to="/career-assessment" className="mmc-hero-ghost">
-                Take assessment
-              </Link>
+             <Link to="/subscription" className="mmc-hero-ghost">
+  Subscribe
+</Link>
             </div>
           ) : (
             <form className="mmc-hero-signup" onSubmit={submitEmail}>

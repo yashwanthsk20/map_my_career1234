@@ -12,7 +12,7 @@ const STATS = [
     value: '2',
     label: 'Live College Predictors',
     accent: true,
-    action: { to: '/kcet-predictor', text: 'Try it free' },
+    action: { to: '/kcet-predictor' },
   },
   { value: '24/7', label: 'Counsellor Support' },
 ];
