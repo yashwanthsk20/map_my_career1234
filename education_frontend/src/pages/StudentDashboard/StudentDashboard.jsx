@@ -96,7 +96,10 @@ function formatDate(d) {
 export default function StudentDashboard() {
   const { student } = useAuth();
   const [data, setData] = useState(null);
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(() => {
+    const wanted = new URLSearchParams(window.location.search).get("tab");
+    return TABS.some((t) => t.id === wanted) ? wanted : "overview";
+  });
   const [referral, setReferral] = useState(null);
   const [profileForm, setProfileForm] = useState({});
   const [saving, setSaving] = useState(false);

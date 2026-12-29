@@ -8,7 +8,9 @@ export default function Gallery() {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/about'));
+
+  // idx > 0 means there is an earlier page inside this site to go back to
+  const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/about'));
 
   useEffect(() => {
     api.get('/gallery')
@@ -39,7 +41,12 @@ export default function Gallery() {
         ) : (
           <div className="mmc-gal-grid">
             {images.map((g) => (
-              <Link key={g._id} to={`/gallery/${g._id}`} className="mmc-gal-card">
+              <Link
+                key={g._id}
+                to={`/gallery/${g._id}`}
+                state={{ fromGallery: true }}
+                className="mmc-gal-card"
+              >
                 <span className="mmc-gal-thumb">
                   <img src={getImageUrl(g.image)} alt={g.title || 'Gallery photo'} loading="lazy" />
                 </span>

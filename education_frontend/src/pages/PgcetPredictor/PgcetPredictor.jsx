@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/useAuth.js';
+import BackToTools from '../../components/BackToTools/BackToTools.jsx';
 import PredictorResultTable from '../../components/PredictorResultTable/PredictorResultTable.jsx';
 import PredictorPaywall from '../../components/PredictorPaywall/PredictorPaywall.jsx';
 import '../KcetPredictor/KcetPredictor.css';
@@ -108,6 +109,7 @@ export default function PgcetPredictor() {
   return (
     <div className="mmc-predictor-page">
       <div className="mmc-pred-title-row container">
+        <BackToTools />
         <span className="mono mmc-pred-eyebrow">PGCET · Postgraduate Admissions</span>
         <h1>Chart your route into <span className="mmc-pred-grad">postgraduate study.</span></h1>
         <p>Enter your rank, category, course and college type to see postgraduate college predictions - based on real KEA cutoff data.</p>

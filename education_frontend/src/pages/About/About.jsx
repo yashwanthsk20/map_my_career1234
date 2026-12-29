@@ -10,9 +10,13 @@ import useMotionPointer from '../../motion/useMotionPointer.js';
 import '../../components/HeroHome/HeroHome.css';
 import '../Home/Home.css';
 import './About.css';
+import './AboutStory.css';
 import '../Gallery/Gallery.css';
 
-/* ---------------- Content (was aboutContent.js) ---------------- */
+/* Change this if your subscription page uses a different route */
+const SUBSCRIPTION_PATH = '/subscription';
+
+/* ---------------- Content ---------------- */
 const TEAM = [
   {
     initials: 'RM',
@@ -40,44 +44,6 @@ const TEAM = [
     tone: 'ink',
     photo: '/images/raghu.png',
     text: 'Keeps sessions, documents, and day-to-day operations moving for every student on the desk.',
-  },
-];
-
-const STORY_PHASES = [
-  {
-    phase: 'Beginning',
-    title: 'Direction, not guesswork',
-    text: 'A first conversation covers interests, strengths, and the decision the student is facing — stream, course, or college.',
-  },
-  {
-    phase: 'Growth',
-    title: 'After 10th',
-    text: 'Stream choice comes from aptitude and interest together, so the next two years point toward a course the student can finish.',
-  },
-  {
-    phase: 'Transformation',
-    title: 'Admission',
-    text: 'Shortlists use KCET and PGCET cutoffs, fees, and courses. Counsellors stay with documents and follow-through until the student joins.',
-  },
-  {
-    phase: 'Future',
-    title: 'Placement prep',
-    text: 'After admission, the same desk helps with course fit and the steps that lead toward placement.',
-  },
-];
-
-const STORY_POINTS = [
-  {
-    title: 'Who we work with',
-    text: 'Students from Class 9 onward, undergraduates, and early professionals considering a change of direction.',
-  },
-  {
-    title: 'How sessions work',
-    text: 'One-on-one counselling at the Kasturi Nagar office or over a video call. Recent scores help, but nothing is required in advance.',
-  },
-  {
-    title: 'What stays in one place',
-    text: 'Assessment, stream and course selection, college shortlisting, and counsellor follow-through — so the path does not restart at each step.',
   },
 ];
 
@@ -159,31 +125,26 @@ export default function About() {
           <div className="mmc-about-hero-copy">
             <p className="mmc-about-kicker">About · MapMyCareer360</p>
             <h1>
-              <AnimatedText mark="generation">Empower the next generation of students.</AnimatedText>
+              <AnimatedText mark="direction">Every student deserves the right direction.</AnimatedText>
             </h1>
+            <h2 className="mmc-about-subtitle">We are here to make that journey clearer.</h2>
             <p className="mmc-about-lead">
-              MapMyCareer360 charts a clear path — assessment, KCET &amp; PGCET predictors, and admission support.
+              MapMyCareer360 brings career assessment, personalised guidance and admission support together to help
+              students make informed decisions about their education and future.
             </p>
             <div className="mmc-about-hero-actions">
-              <Link to="/register" className="mmc-about-btn mmc-about-btn--orange">
-                Get Started <OutlineIcon name="arrow" size={16} />
-              </Link>
-              <Link to="/career-assessment" className="mmc-about-btn mmc-about-btn--ghost">
-                <OutlineIcon name="play" size={16} />
-                Take Assessment
+              <button type="button" className="mmc-about-btn mmc-about-btn--orange" onClick={scrollToStory}>
+                Our Story <OutlineIcon name="arrow" size={16} />
+              </button>
+              <Link to={SUBSCRIPTION_PATH} className="mmc-about-btn mmc-about-btn--ghost">
+                View Subscription Plans
               </Link>
             </div>
-            <button type="button" className="mmc-about-scroll" onClick={scrollToStory}>
-              <span>Scroll</span>
-              <OutlineIcon name="arrow" size={14} />
-            </button>
           </div>
 
           <div className="mmc-about-hero-visual">
             <div className="mmc-about-hero-frame">
-              <img src="/images/welcome.jpg" alt="" loading="eager" />
-              <span className="mmc-about-hero-chip mmc-about-hero-chip--orange">Since day one</span>
-              <span className="mmc-about-hero-chip mmc-about-hero-chip--blue">Karnataka first</span>
+              <img src="/images/welcome1.jpeg" alt="" loading="eager" />
             </div>
           </div>
         </div>
@@ -193,43 +154,55 @@ export default function About() {
 
       {/* Our story */}
       <section id="mmc-about-story" className="mmc-about-story">
-        <div className="container mmc-about-story-grid">
-          <div>
+        <div className="container">
+          <article className="mmc-about-story-body">
             <MotionReveal>
-              <p className="mmc-section-eyebrow">Our story</p>
+              <p className="mmc-section-eyebrow">Our Story</p>
               <h2>
-                <AnimatedText>Guidance beyond academics.</AnimatedText>
+                <AnimatedText>Where It All Began.</AnimatedText>
               </h2>
-              <p>
-                Students need direction, not guesswork. We stay with them from stream choice after 10th through college admission and placement prep.
-              </p>
-              <p>
-                The work is one-on-one: career counselling, aptitude and psychometric assessment, stream and course selection, and college shortlisting. Each step uses the last one, so a student is not starting over at every form.
-              </p>
             </MotionReveal>
 
-            <ol className="mmc-about-timeline">
-              {STORY_PHASES.map((item, i) => (
-                <ScrollCard as="li" key={item.phase} index={i} className="mmc-about-timeline-item">
-                  <span className="mmc-about-timeline-index">{String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <em>{item.phase}</em>
-                    <strong>{item.title}</strong>
-                    <p>{item.text}</p>
-                  </div>
-                </ScrollCard>
-              ))}
-            </ol>
-          </div>
-
-          <div className="mmc-about-story-notes">
-            {STORY_POINTS.map((item, i) => (
-              <ScrollCard key={item.title} index={i} className="mmc-about-story-note">
-                <strong>{item.title}</strong>
-                <p>{item.text}</p>
-              </ScrollCard>
-            ))}
-          </div>
+            <p>
+              MapMyCareer360 was born from conversations with students and a realisation that stayed with us —{' '}
+              <strong>ambition was never the problem; access to the right guidance often was.</strong>
+            </p>
+            <p>
+              During our early journey of interacting with students through student networks, we came across many young
+              individuals, particularly from rural areas and Tier 2 and Tier 3 cities, who had big dreams and the
+              determination to achieve them. However, when it came to making important decisions about their education
+              and careers, many were unsure about what to do next or where to find the right guidance.
+            </p>
+            <p>
+              We realised that the confusion often begins after Class 10, when students have to choose between Science,
+              Commerce and Arts, and becomes even more challenging after Class 12, with countless courses, colleges and
+              career opportunities to consider.
+            </p>
+            <p>
+              While parents want the best for their children, keeping up with today's rapidly evolving education system
+              can be challenging alongside their professional and family responsibilities. The gap between students'
+              aspirations, updated educational opportunities and accessible guidance became increasingly evident to us.
+            </p>
+            <p>
+              Having recently experienced the education system ourselves, we understood how important it was to have
+              someone who could relate to students, understand their aspirations and guide them without making the
+              process more complicated.
+            </p>
+            <p>
+              That is when we envisioned MapMyCareer360 — a platform that brings students closer to the right guidance,
+              suitable educational opportunities and informed career decisions.
+            </p>
+            <p>
+              Our belief is simple: every student deserves the opportunity to pursue their dreams, regardless of where
+              they come from or their financial background. Through personalised guidance, suitable college
+              recommendations and scholarship opportunities, we aim to make better education choices more accessible and
+              meaningful.
+            </p>
+            <p className="mmc-about-story-close">
+              And that is where our journey began — with a simple intention to make the right direction accessible to
+              every student.
+            </p>
+          </article>
         </div>
       </section>
 
@@ -237,7 +210,7 @@ export default function About() {
       <section className="mmc-about-mv mmc-about-mv--mission" aria-labelledby="mmc-mission-heading">
         <div className="container mmc-about-mv-panel">
           <MotionReveal variant="left" className="mmc-about-mv-media">
-            <img src="/images/mission.jpg" alt="" loading="lazy" />
+            <img src="/images/mission1.png" alt="" loading="lazy" />
             <span className="mmc-about-mv-badge">Mission</span>
           </MotionReveal>
           <MotionReveal className="mmc-about-mv-copy">
@@ -275,7 +248,7 @@ export default function About() {
             </ul>
           </MotionReveal>
           <MotionReveal variant="right" className="mmc-about-mv-media">
-            <img src="/images/vision.jpg" alt="" loading="lazy" />
+            <img src="/images/vision1.png" alt="" loading="lazy" />
             <span className="mmc-about-mv-badge mmc-about-mv-badge--orange">Vision</span>
           </MotionReveal>
         </div>

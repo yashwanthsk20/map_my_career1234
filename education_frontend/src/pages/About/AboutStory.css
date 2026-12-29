@@ -1,0 +1,55 @@
+.mmc-about-subtitle {
+  margin: 0 0 12px;
+  color: #ffe0b8;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+button.mmc-about-btn {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.mmc-about-story {
+  scroll-margin-top: 100px;
+}
+
+.mmc-about-story-body {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.mmc-about-story-body > p {
+  margin: 0 0 18px;
+  color: var(--mmc-muted);
+  font-size: 1.02rem;
+  line-height: 1.8;
+}
+
+.mmc-about-story-body > p strong {
+  color: var(--mmc-dark);
+}
+
+.mmc-about-story-body > p.mmc-about-story-close {
+  margin: 30px 0 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--mmc-orange);
+  color: var(--mmc-dark);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* Hero image: show the whole picture at its own shape, no cropping */
+.mmc-about .mmc-about-hero-frame {
+  width: min(100%, 560px);
+  aspect-ratio: auto;
+}
+
+.mmc-about .mmc-about-hero-frame img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}

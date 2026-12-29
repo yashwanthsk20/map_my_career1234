@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { getImageUrl } from '../../api/api.js';
 import { useAuth } from '../../context/useAuth.js';
+import BackToTools from '../../components/BackToTools/BackToTools.jsx';
 import PredictorPaywall from '../../components/PredictorPaywall/PredictorPaywall.jsx';
 import './KcetPredictor.css';
 
@@ -149,6 +150,7 @@ export default function KcetPredictor() {
   return (
     <div className="mmc-predictor-page">
       <div className="mmc-pred-title-row container">
+        <BackToTools />
         <span className="mono mmc-pred-eyebrow">KCET · Engineering Admissions</span>
         <h1>Chart your route into <span className="mmc-pred-grad">engineering.</span></h1>
         <p>Enter your rank &amp; category to see your Safe, Moderate and Dream engineering colleges - based on real KEA cutoff data.</p>

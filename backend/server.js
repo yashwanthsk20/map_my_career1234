@@ -2112,20 +2112,45 @@ function pathwaysFor(fieldName, doc, levelKey) {
   return list.map((p) => ({ title: p.title, detail: p.detail || "" }));
 }
 
-function buildNextStep(
-  levelDoc,
-  topField,
-  secondField,
-  topDoc,
-  secondDoc,
-  careers,
-) {
+const ENG_F = "Engineering & Technology", MED_F = "Medicine & Healthcare",
+  COM_F = "Commerce & Business", ART_F = "Arts & Humanities",
+  DES_F = "Design & Creative Media", SCI_F = "Science & Research";
+
+const STREAM_FIELDS = {
+  "science-pcm": [ENG_F, SCI_F, DES_F, COM_F, ART_F],
+  "science-pcb": [MED_F, SCI_F, DES_F, COM_F, ART_F],
+  "science-pcmb": [ENG_F, MED_F, SCI_F, DES_F, COM_F, ART_F],
+  commerce: [COM_F, ART_F, DES_F],
+  arts: [ART_F, DES_F, COM_F],
+  diploma: [ENG_F, DES_F, COM_F],
+  iti: [ENG_F, DES_F],
+  other: [COM_F, ART_F, DES_F],
+};
+
+// Options that need Maths are hidden from streams without it
+const NO_MATHS = ["science-pcb", "commerce", "arts", "other"];
+const NEEDS_MATHS = /architect|b\.\s?arch|\bNATA\b|astrophysic|statistics|data scien|mathematics/i;
+const fitsStream = (stream, text) => !NO_MATHS.includes(stream) || !NEEDS_MATHS.test(text);
+
+// Diploma / ITI students have different next steps from PUC students
+const VOCATIONAL_PATHS = {
+  diploma: {
+    [ENG_F]: P(["B.E. / B.Tech through lateral entry (DCET)", "Join the 2nd year of engineering after your diploma, subject to eligibility."]),
+  },
+  iti: {
+    [ENG_F]: P(["Diploma in Engineering through lateral entry", "Build on your ITI trade. Check the eligible trades and marks."]),
+    [DES_F]: P(["Short courses or a diploma in design", "Build a portfolio in graphic, interior or product design."]),
+  },
+};
+
+function buildNextStep(levelDoc, topField, secondField, topDoc, secondDoc, careers, stream) {
   const label = levelDoc.nextStepLabel || levelDoc.label;
-  const primary = topField ? pathwaysFor(topField, topDoc, levelDoc.key) : [];
+  const listFor = (field, doc) =>
+    (["11th", "12th"].includes(levelDoc.key) && VOCATIONAL_PATHS[stream]?.[field]) ||
+    pathwaysFor(field, doc, levelDoc.key).filter((p) => fitsStream(stream, p.title + " " + p.detail));
+  const primary = topField ? listFor(topField, topDoc) : [];
   const alternate =
-    secondField && secondField !== topField
-      ? pathwaysFor(secondField, secondDoc, levelDoc.key)
-      : [];
+    secondField && secondField !== topField ? listFor(secondField, secondDoc) : [];
   const bestPath = primary[0] || null;
   return {
     level: levelDoc.key,
@@ -4805,6 +4830,9 @@ app.post("/api/assessment/submit", authRequired, async (req, res) => {
           message: "Please select your current class before starting.",
         });
     }
+    const stream = levelDoc.key === "10th" ? "" : academicProfile?.currentStream;
+    if (levelDoc.key !== "10th" && !STREAM_FIELDS[stream])
+      return res.status(400).json({ success: false, message: "Please select your stream." });
     // answers: [{ questionId, selectedOptionIndex }] across all 4 sections combined
 
     const freeAllowed =
@@ -4858,28 +4886,10 @@ app.post("/api/assessment/submit", authRequired, async (req, res) => {
       });
     });
 
-    // ---- Keep only the fields that suit the student's current stream ----
-    const ENGG = "Engineering & Technology", MED = "Medicine & Healthcare",
-      COM = "Commerce & Business", ARTS = "Arts & Humanities",
-      DESIGN = "Design & Creative Media", SCI = "Science & Research";
-    const STREAM_FIELDS = {
-      "science-pcm": [ENGG, SCI, DESIGN, COM, ARTS],
-      "science-pcb": [MED, SCI, DESIGN, COM, ARTS],
-      "science-pcmb": [ENGG, MED, SCI, DESIGN, COM, ARTS],
-      commerce: [COM, ARTS, DESIGN],
-      arts: [ARTS, DESIGN, COM],
-      diploma: [ENGG, DESIGN, COM],
-      iti: [ENGG, DESIGN],
-    };
-    const allowedFields =
-      levelDoc.key === "10th" ? null : STREAM_FIELDS[academicProfile?.currentStream];
+    const allowedFields = STREAM_FIELDS[stream];
     if (allowedFields) {
-      [ENGG, MED, COM, ARTS, DESIGN, SCI].forEach((field) => {
-        if (!allowedFields.includes(field)) delete scores[field];
-      });
-      allowedFields.forEach((field) => {
-        if (scores[field] === undefined) scores[field] = 0;
-      });
+      Object.keys(scores).forEach((f) => { if (!allowedFields.includes(f)) delete scores[f]; });
+      allowedFields.forEach((f) => { scores[f] = scores[f] || 0; });
     }
     const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
     const topField = ranked[0]?.[0] || "";
@@ -4896,10 +4906,9 @@ app.post("/api/assessment/submit", authRequired, async (req, res) => {
         : null,
     ]);
 
-    const top10Careers = [
-      ...(topDoc?.careers || []),
-      ...(secondDoc?.careers || []),
-    ].slice(0, 10);
+    const top10Careers = [...(topDoc?.careers || []), ...(secondDoc?.careers || [])]
+      .filter((c) => fitsStream(stream, c.name + " " + c.blurb))
+      .slice(0, 10);
     const top3Careers = top10Careers.slice(0, 3);
 
     const strengths = [];
@@ -4928,21 +4937,20 @@ app.post("/api/assessment/submit", authRequired, async (req, res) => {
       top10Careers,
       top3Careers,
       stream: topDoc?.stream || "",
-      courses: topDoc?.courses || [],
-      roadmap: topDoc?.roadmap || [],
+      courses: VOCATIONAL_PATHS[stream]?.[topField]?.map((p) => p.title) ||
+        (topDoc?.courses || []).filter((c) => fitsStream(stream, c)),
+      roadmap: VOCATIONAL_PATHS[stream]?.[topField]
+        ? VOCATIONAL_PATHS[stream][topField].map((p) => ({ stage: p.title, detail: p.detail }))
+        : (topDoc?.roadmap || []).map((r) => ({
+            stage: r.stage,
+            detail: NO_MATHS.includes(stream) ? r.detail.replace(/\s*\/\s*B\.Arch/g, "") : r.detail,
+          })),
       workStyle: topDoc?.workStyle || "",
       growth: topDoc?.growth || "",
       strengths,
       growthAreas,
       educationLevel: levelDoc.key,
-      nextStep: buildNextStep(
-        levelDoc,
-        topField,
-        secondField,
-        topDoc,
-        secondDoc,
-        top10Careers,
-      ),
+      nextStep: buildNextStep(levelDoc, topField, secondField, topDoc, secondDoc, top10Careers, stream),
     };
 
     const created = await AssessmentResult.create({

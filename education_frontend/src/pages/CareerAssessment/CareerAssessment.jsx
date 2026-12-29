@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/useAuth.js';
+import BackToTools from '../../components/BackToTools/BackToTools.jsx';
 import CareerReportCard from '../../components/CareerReportCard/CareerReportCard.jsx';
 import EducationPathSection from '../../components/EducationPathSection/EducationPathSection.jsx';
 import './CareerAssessment.css';
@@ -36,13 +37,26 @@ const FALLBACK_LEVELS = [
 ];
 
 const STREAMS = [
-  { key: 'science-pcm', label: 'Science (PCM)', subtitle: 'Also choose this for engineering degrees' },
-  { key: 'science-pcb', label: 'Science (PCB)', subtitle: 'Also choose this for medical / life science degrees' },
+  { key: 'science-pcm', label: 'Science (PCM)', subtitle: 'Physics, Chemistry and Maths' },
+  { key: 'science-pcb', label: 'Science (PCB)', subtitle: 'Physics, Chemistry and Biology' },
   { key: 'science-pcmb', label: 'Science (PCMB)', subtitle: 'Physics, Chemistry, Maths and Biology' },
-  { key: 'commerce', label: 'Commerce', subtitle: 'PU commerce, B.Com, BBA' },
-  { key: 'arts', label: 'Arts / Humanities', subtitle: 'PU arts, BA' },
+  { key: 'commerce', label: 'Commerce', subtitle: 'PU commerce' },
+  { key: 'arts', label: 'Arts / Humanities', subtitle: 'PU arts' },
   { key: 'diploma', label: 'Diploma', subtitle: 'Polytechnic / technical diploma' },
   { key: 'iti', label: 'ITI', subtitle: 'Industrial training trades' },
+  { key: 'other', label: 'Other / Vocational', subtitle: 'Vocational PUC or any other course' },
+];
+
+const DEGREE_STREAMS = [
+  { key: 'deg-engineering', label: 'Engineering', subtitle: 'B.E. / B.Tech' },
+  { key: 'deg-computer', label: 'Computer Applications', subtitle: 'BCA / B.Sc. Computer Science' },
+  { key: 'deg-science', label: 'Science', subtitle: 'B.Sc. (other subjects)' },
+  { key: 'deg-medical', label: 'Medical & Health', subtitle: 'MBBS, BDS, Nursing, Pharmacy, Allied Health' },
+  { key: 'deg-commerce', label: 'Commerce & Management', subtitle: 'B.Com, BBA, BBM' },
+  { key: 'deg-arts', label: 'Arts & Humanities', subtitle: 'BA, BSW, Journalism' },
+  { key: 'deg-law', label: 'Law', subtitle: 'LLB, BA LLB, BBA LLB' },
+  { key: 'deg-design', label: 'Design & Architecture', subtitle: 'B.Des, BFA, B.Arch' },
+  { key: 'deg-other', label: 'Other Degree', subtitle: 'Any other graduation course' },
 ];
 
 const ENG = 'Engineering & Technology';
@@ -126,11 +140,17 @@ export default function CareerAssessment() {
 
   const selectedLevelLabel = educationLevels.find((l) => l.key === educationLevel)?.label || '';
   const embedUrl = toEmbedUrl(intro.videoUrl);
+  const isDegree = educationLevel === 'degree';
   const needsStream = Boolean(educationLevel) && educationLevel !== '10th';
   const streamMissing = needsStream && !stream;
   const bill = addGst(access.assessmentFee);
   const retake = taken && !access.freeAccess;
   const notReady = loading || !educationLevel || streamMissing;
+
+  const pickLevel = (key) => {
+    setEducationLevel(key);
+    setStream('');
+  };
 
   const loadQuestionsAndGo = async () => {
     setLoading(true); setError('');
@@ -326,6 +346,7 @@ export default function CareerAssessment() {
   return (
     <div className="mmc-assessment-page mmc-assessment-page--lean">
       <div className="mmc-ca-title-row container">
+        <BackToTools />
         <span className="mono mmc-ca-eyebrow">MMC Navigator · Career Assessment</span>
         <h1>Discover the route <span className="mmc-ca-grad">only you</span> can take.</h1>
         {phase === 'intro' && (
@@ -359,8 +380,13 @@ export default function CareerAssessment() {
                 <li>Your report is saved to your dashboard and downloadable as a PDF.</li>
               </ul>
 
-              {choiceGrid('First, select your current class / education level', educationLevels, educationLevel, setEducationLevel)}
-              {needsStream && choiceGrid('Which stream have you chosen?', STREAMS, stream, setStream)}
+              {choiceGrid('First, select your current class / education level', educationLevels, educationLevel, pickLevel)}
+              {needsStream && choiceGrid(
+                isDegree ? 'What is your degree in?' : 'Which PU stream have you chosen?',
+                isDegree ? DEGREE_STREAMS : STREAMS,
+                stream,
+                setStream,
+              )}
 
               {careerValueOptions.length > 0 && (
                 <div className="mmc-ca-quick-values">
