@@ -24,6 +24,23 @@ function addGst(base) {
   return { gst: gstPaise / 100, total: (basePaise + gstPaise) / 100 };
 }
 
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Shuffles the answer options but remembers each one's original position (i)
+function shuffleSections(data) {
+  return Object.fromEntries(SECTION_ORDER.map((cat) => [
+    cat,
+    (data[cat] || []).map((q) => ({ ...q, options: shuffle(q.options.map((o, i) => ({ ...o, i }))) })),
+  ]));
+}
+
 function toEmbedUrl(url) {
   const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
   return m ? `https://www.youtube.com/embed/${m[1]}` : '';
@@ -157,7 +174,7 @@ export default function CareerAssessment() {
     try {
       const qRes = await api.get('/assessment/questions');
       const hasAny = SECTION_ORDER.some((cat) => qRes.data[cat]?.length);
-      setSections(hasAny ? qRes.data : FALLBACK_SECTIONS);
+      setSections(shuffleSections(hasAny ? qRes.data : FALLBACK_SECTIONS));
       answersRef.current = {};
       setAnswers({});
       setCurrent(0);
@@ -248,7 +265,10 @@ export default function CareerAssessment() {
         academicProfile: { currentStream: needsStream ? stream : '' },
         educationLevel,
         careerValues: selectedValues,
-        answers: Object.entries(finalAnswers).map(([questionId, selectedOptionIndex]) => ({ questionId, selectedOptionIndex })),
+        answers: Object.entries(finalAnswers).map(([questionId, shown]) => ({
+          questionId,
+          selectedOptionIndex: flatQuestions.find((q) => q.id === questionId)?.options[shown]?.i ?? shown,
+        })),
         paymentId, isFreeViaSubscription: isFree,
       });
       setResult(res.data.result);
@@ -260,7 +280,7 @@ export default function CareerAssessment() {
     } finally {
       setLoading(false);
     }
-  }, [student, selectedValues, paymentId, isFree, educationLevel, needsStream, stream]);
+  }, [student, selectedValues, paymentId, isFree, educationLevel, needsStream, stream, flatQuestions]);
 
   const goTo = useCallback((index, dir) => {
     setDirection(dir);

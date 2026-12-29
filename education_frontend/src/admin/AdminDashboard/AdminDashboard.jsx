@@ -1,13 +1,43 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../../api/api.js';
 import '../AdminCommon.css';
 
+const REFRESH_MS = 5000;
+
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
+  const [updatedAt, setUpdatedAt] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const busy = useRef(false);
+
+  const load = useCallback(async () => {
+    if (busy.current) return; // don't stack requests on a slow network
+    busy.current = true;
+    try {
+      // the timestamp stops the browser returning a cached copy
+      const res = await api.get('/admin/dashboard', { params: { t: Date.now() }, timeout: 15000 });
+      setStats(res.data.stats);
+      setUpdatedAt(new Date());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      busy.current = false;
+    }
+  }, []);
 
   useEffect(() => {
-    api.get('/admin/dashboard').then((res) => setStats(res.data.stats)).catch(() => {});
-  }, []);
+    load();
+    const refreshIfVisible = () => { if (!document.hidden) load(); };
+    const timer = setInterval(refreshIfVisible, REFRESH_MS);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    window.addEventListener('focus', refreshIfVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+      window.removeEventListener('focus', refreshIfVisible);
+    };
+  }, [load]);
 
   return (
     <div>
@@ -15,17 +45,21 @@ export default function AdminDashboard() {
         <div>
           <h1>Dashboard</h1>
           <p>A quick snapshot of MapMyCareer360's activity.</p>
+          <small style={{ color: failed ? '#c0392b' : 'var(--mmc-muted)' }}>
+            {failed ? 'Could not refresh, retrying. ' : ''}
+            {updatedAt ? `Last updated ${updatedAt.toLocaleTimeString('en-IN')}` : ''}
+          </small>
         </div>
       </div>
 
       {!stats ? (
-        <div className="loading-state">Loading stats...</div>
+        <div className="loading-state">{failed ? 'Could not load stats.' : 'Loading stats...'}</div>
       ) : (
         <div className="mmc-admin-stats-grid">
           <div className="card mmc-admin-stat"><span>Total Students</span><strong>{stats.studentCount}</strong></div>
           <div className="card mmc-admin-stat"><span>Active Subscriptions</span><strong>{stats.activeSubscriptions}</strong></div>
           <div className="card mmc-admin-stat"><span>Total Assessments Taken</span><strong>{stats.totalAssessments}</strong></div>
-          <div className="card mmc-admin-stat"><span>Total Revenue</span><strong>₹{stats.totalRevenue}</strong></div>
+          <div className="card mmc-admin-stat"><span>Total Revenue</span><strong>₹{Number(stats.totalRevenue || 0).toLocaleString('en-IN')}</strong></div>
           <div className="card mmc-admin-stat"><span>Pending Referrals</span><strong>{stats.pendingReferrals}</strong></div>
           <div className="card mmc-admin-stat"><span>Open College Enquiries</span><strong>{stats.openCollegeReferrals}</strong></div>
         </div>
