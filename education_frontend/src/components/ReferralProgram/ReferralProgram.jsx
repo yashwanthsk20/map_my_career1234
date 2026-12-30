@@ -12,26 +12,29 @@ const KIND_LABEL = {
 };
 
 /* ---------- Donut (pie) chart for trip milestones ---------- */
-function TripDonut({ title, emoji, count, target, color }) {
+function TripDonut({ title, emoji, count, target, color, unit }) {
   const r = 52;
   const c = 2 * Math.PI * r;
   const pct = target > 0 ? Math.min(count / target, 1) : 0;
   const done = count >= target;
+  const left = target - count;
   return (
     <div className={`mmc-rp-donut ${done ? 'is-done' : ''}`}>
-      <svg viewBox="0 0 140 140" role="img" aria-label={`${title}: ${count} of ${target} subscribed referrals`}>
+      <svg viewBox="0 0 140 140" role="img" aria-label={`${title}: ${count} of ${target} ${unit}s`}>
         <circle cx="70" cy="70" r={r} fill="none" stroke="#e6eef6" strokeWidth="16" />
-        <circle
-          cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round"
-          strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 70 70)"
-        />
+        {pct > 0 && (
+          <circle
+            cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="16" strokeLinecap="round"
+            strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 70 70)"
+          />
+        )}
         <text x="70" y="66" textAnchor="middle" className="mmc-rp-donut-num">{Math.min(count, target)}/{target}</text>
         <text x="70" y="86" textAnchor="middle" className="mmc-rp-donut-sub">{Math.round(pct * 100)}%</text>
       </svg>
       <h4>{emoji} {title}</h4>
       {done
         ? <span className="mmc-rp-pill is-ok">Eligible 🎉</span>
-        : <span className="mmc-rp-pill">{target - count} more subscribed referral{target - count === 1 ? '' : 's'} to go</span>}
+        : <span className="mmc-rp-pill">{left} more {unit}{left === 1 ? '' : 's'} to go</span>}
     </div>
   );
 }
@@ -270,14 +273,19 @@ export default function ReferralProgram({ onGoToKyc, onAgreementAccepted }) {
       </div>
 
       {/* Trips */}
-      <div className="card mmc-rp-card">
-        <h3>Trip rewards</h3>
-        <p className="mmc-rp-muted">Counts candidates you referred directly who have subscribed.</p>
-        <div className="mmc-rp-donuts">
-          <TripDonut title="Resort trip" emoji="🏝️" count={trips.directSubscribed} target={trips.resortTarget} color="#f57c00" />
-          <TripDonut title="International trip" emoji="✈️" count={trips.directSubscribed} target={trips.internationalTarget} color="#0174cc" />
-        </div>
-      </div>
+      {/* Trips */}
+<div className="card mmc-rp-card">
+  <h3>Trip rewards</h3>
+  <p className="mmc-rp-muted">
+    Counts your direct referrals only. Resort trip counts subscriptions, International trip counts completed admissions.
+  </p>
+  <div className="mmc-rp-donuts">
+    <TripDonut title="Resort trip" emoji="🏝️" unit="subscribed referral"
+      count={trips.directSubscribed} target={trips.resortTarget} color="#f57c00" />
+    <TripDonut title="International trip" emoji="✈️" unit="completed admission"
+      count={trips.directAdmitted || 0} target={trips.internationalTarget} color="#0174cc" />
+  </div>
+</div>
 
       {/* Bank */}
       <div className="card mmc-rp-card">

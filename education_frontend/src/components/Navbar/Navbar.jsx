@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth.js";
+import useLogoStyle from "../../hooks/useLogoStyle.js";
 import "./Navbar.css";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [logoLoaded, setLogoLoaded] = useState(false);
+  const logoStyle = useLogoStyle();
   const { student, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -66,7 +68,7 @@ export default function Navbar() {
     <>
       <header className="mmc-navbar">
         <div className="container mmc-navbar-inner">
-          <Link to="/" className="mmc-brand" onClick={close} aria-label="MapMyCareer360 home">
+          <Link to="/" className="mmc-brand" style={logoStyle} onClick={close} aria-label="MapMyCareer360 home">
             <img
               src="/images/MMC LOGO HORIZONTAL.png"
               alt="MapMyCareer360"

@@ -4366,6 +4366,53 @@ app.put("/api/admin/tool-prices", adminOnly, async (req, res) => {
   }
 });
 
+
+// PASTE into server.js, just ABOVE the line:  /* ---- Manage Promo Codes ---- */
+
+/* ---- Site settings: header logo position ---- */
+const siteSettingsSchema = new Schema({
+  key: { type: String, default: "default", unique: true },
+  logoOffsetDesktop: { type: Number, default: 0, min: -120, max: 60 },
+  logoOffsetMobile: { type: Number, default: 0, min: -120, max: 60 },
+});
+const SiteSettings = model("SiteSettings", siteSettingsSchema);
+
+app.get("/api/site-settings", async (req, res) => {
+  try {
+    const s = await SiteSettings.findOne({ key: "default" }).lean();
+    res.set("Cache-Control", "no-store");
+    res.json({
+      success: true,
+      settings: {
+        logoOffsetDesktop: s?.logoOffsetDesktop || 0,
+        logoOffsetMobile: s?.logoOffsetMobile || 0,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.put("/api/admin/site-settings", adminOnly, async (req, res) => {
+  try {
+    const updates = {};
+    for (const f of ["logoOffsetDesktop", "logoOffsetMobile"]) {
+      const v = Number(req.body[f]);
+      if (!Number.isFinite(v)) {
+        return res.status(400).json({ success: false, message: f + " must be a number" });
+      }
+      updates[f] = Math.max(-120, Math.min(60, Math.round(v)));
+    }
+    await SiteSettings.updateOne({ key: "default" }, { $set: updates }, { upsert: true });
+    res.json({ success: true, settings: updates });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+
+
+
 /* ---- Manage Promo Codes ---- */
 app.get("/api/admin/promo-codes", adminOnly, async (req, res) => {
   const { page, limit, skip } = getPagination(req);
@@ -8548,6 +8595,10 @@ app.get("/api/referrals/network", authRequired, async (req, res) => {
     };
 
     const directSubscribed = children1.filter((c) => c.subscribed).length;
+    const directAdmitted = await Student.countDocuments({
+  referredBy: me.referralCode,
+  "admission.status": "admitted",
+});
     const k = me.kyc || {};
 
     res.json({
@@ -8613,10 +8664,11 @@ app.get("/api/referrals/network", authRequired, async (req, res) => {
         createdAt: p.createdAt,
       })),
       trips: {
-        directSubscribed,
-        resortTarget: settings.resortTarget,
-        internationalTarget: settings.internationalTarget,
-      },
+  directSubscribed,
+  directAdmitted,
+  resortTarget: settings.resortTarget,
+  internationalTarget: settings.internationalTarget,
+},
       bank: {
         status: k.status || "not_submitted",
         accountHolderName: k.accountHolderName || "",

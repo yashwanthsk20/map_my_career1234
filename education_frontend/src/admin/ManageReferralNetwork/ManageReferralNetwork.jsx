@@ -431,7 +431,7 @@ function SettingsTab() {
         <label>Level 0 bonus (% of that cashback)<input type="number" min="0" max="100" value={f.overridePercent} onChange={set('overridePercent')} /></label>
         <label>Bonus applies when subscriber is at level<input type="number" min="1" value={f.overrideLevel} onChange={set('overrideLevel')} /></label>
         <label>Resort trip - subscribed referrals needed<input type="number" min="1" value={f.resortTarget} onChange={set('resortTarget')} /></label>
-        <label>International trip - subscribed referrals needed<input type="number" min="1" value={f.internationalTarget} onChange={set('internationalTarget')} /></label>
+        <label>International trip - completed admissions needed<input type="number" min="1" value={f.internationalTarget} onChange={set('internationalTarget')} /></label>
         <label>Minimum payout (₹)<input type="number" min="1" value={f.minPayout} onChange={set('minPayout')} /></label>
       </div>
       <p className="mmc-rn-help">Rule changes apply to <strong>new</strong> rewards only; cashback already credited is not changed.</p>

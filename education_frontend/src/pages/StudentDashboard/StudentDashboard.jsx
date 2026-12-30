@@ -632,41 +632,39 @@ export default function StudentDashboard() {
                   ) : (
                     <>
                       <div className="mmc-referral-link">
-                        <input readOnly value={referralLink} />
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={copyLink}
-                        >
-                          {copied ? "Copied ✓" : "Copy"}
-                        </button>
-                        <a
-                          className="mmc-dash-whatsapp-btn"
-                          href={`https://wa.me/?text=${encodeURIComponent(`Check out MapMyCareer360 for career guidance & college admissions: ${referralLink}`)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <OutlineIcon name="whatsapp" size={16} /> Share
-                        </a>
-                      </div>
+  <input readOnly value={referralLink} />
+  <div className="mmc-referral-actions">
+    <button type="button" className="btn btn-secondary" onClick={copyLink}>
+      {copied ? "Copied ✓" : "Copy"}
+    </button>
+    <a
+      className="mmc-dash-whatsapp-btn"
+      href={`https://wa.me/?text=${encodeURIComponent(`Check out MapMyCareer360 for career guidance & college admissions: ${referralLink}`)}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <OutlineIcon name="whatsapp" size={15} /> Share
+    </a>
+  </div>
+</div>
 
-                      {referral?.agreementAccepted && (
-                        <a
-                          className="mmc-dash-whatsapp-btn"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 8,
-                            marginTop: 14,
-                          }}
-                          href={WHATSAPP_CHANNEL_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <OutlineIcon name="whatsapp" size={16} /> Join
-                          WhatsApp channel for daily updates
-                        </a>
-                      )}
+{referral?.agreementAccepted && (
+  <a
+    className="mmc-dash-channel-cta"
+    href={WHATSAPP_CHANNEL_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span className="mmc-dash-channel-icon">
+      <OutlineIcon name="whatsapp" size={22} />
+    </span>
+    <span className="mmc-dash-channel-text">
+      <strong>Join our WhatsApp channel</strong>
+      <small>Get daily updates</small>
+    </span>
+    <span className="mmc-dash-channel-join">Join</span>
+  </a>
+)}
                     </>
                   )}
                 </div>
